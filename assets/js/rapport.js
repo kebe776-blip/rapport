@@ -167,7 +167,7 @@
 '</table>' +
 '<div class="ligne"><span class="lbl">Cours jumelés — CMG (multi-grades) :</span> ' +
   '<span class="souligne">' + u(b.cours_jumeles_cmg) + '</span></div>' +
-'<div class="ligne"><span class="lbl">Cours jumelés — CDF (double flux) :</span> ' +
+'<div class="ligne"><span class="lbl">Classes double flux :</span> ' +
   '<span class="souligne">' + u(b.cours_jumeles_cdf) + '</span></div>';
 
     /* ---- C. Classes physiques ---- */
@@ -457,8 +457,8 @@
   '<th style="width:9%;">Discipline</th>' +
   '<th style="width:7%;">DIPL.<br>ACAD.</th>' +
   '<th style="width:7%;">DIPL.<br>PROF.</th>' +
-  '<th style="width:11%;">Date d\'entrée dans<br>l\'enseignement</th>' +
-  '<th style="width:11%;">Date d\'affectation<br>à l\'école</th>' +
+  '<th style="width:11%;">Date d\'entrée<br>enseignement</th>' +
+  '<th style="width:11%;">Date affectation<br>à l\'école</th>' +
   '<th style="width:6%;">Cours tenu</th>' +
   '<th style="width:7%;">Contact</th>' +
 '</tr>';
@@ -489,14 +489,16 @@
   }
 
   function page4(ctx) {
-    var rf = ctx.recap_fr, ra = ctx.recap_ar;
+    var rf = ctx.recap_fr || {};
+    var ra = ctx.recap_ar || {};
+    var re = ctx.recap_en || {};
 
     var html =
 '<h2 class="section">J. &nbsp; SITUATION DU PERSONNEL ENSEIGNANT ' +
   '<span style="font-size:7.5pt; font-style:italic; text-decoration:none;">' +
-  '(Inscrire le Directeur et mettre le titre qu\'il tient ou s\'il est déchargé)</span>' +
+  '(Inscrire le Directeur et mettre le cours qu\'il tient ou préciser s\'il est déchargé)</span>' +
 '</h2>' +
-persTable(ctx.personnel, 20) +
+persTable(ctx.personnel, 19) +
 '<h2 class="section plain tight">SUPPLÉANTS</h2>' +
 persTable(ctx.suppleants, 3) +
 '<h2 class="section plain tight">MALADES / CONGÉS DE MATERNITÉ</h2>' +
@@ -504,12 +506,16 @@ persTable(ctx.malades, 3) +
 '<h2 class="section plain tight">RÉCAPITULATION ' +
   '<span style="font-size:7.5pt; font-style:italic;">(Prendre en compte le Directeur)</span>' +
 '</h2>' +
-'<table class="grid ultracompact">' +
+'<table class="grid ultracompact recap-pers">' +
   '<tr>' +
     '<th colspan="9" class="cat" style="border-right:1.2pt solid #000;">FRANÇAIS</th>' +
-    '<th colspan="9" class="cat">ARABE</th>' +
+    '<th colspan="9" class="cat" style="border-right:1.2pt solid #000;">ARABE</th>' +
+    '<th colspan="9" class="cat">ANGLAIS</th>' +
   '</tr>' +
   '<tr>' +
+    '<th colspan="3" class="cat plain" style="border-right:0.7pt solid #000;">INSTITUTEURS</th>' +
+    '<th colspan="3" class="cat plain" style="border-right:0.7pt solid #000;">INSTITUTEURS ADJOINTS</th>' +
+    '<th colspan="3" class="cat plain" style="border-right:1.2pt solid #000;">MAÎTRES CONTRACTUELS</th>' +
     '<th colspan="3" class="cat plain" style="border-right:0.7pt solid #000;">INSTITUTEURS</th>' +
     '<th colspan="3" class="cat plain" style="border-right:0.7pt solid #000;">INSTITUTEURS ADJOINTS</th>' +
     '<th colspan="3" class="cat plain" style="border-right:1.2pt solid #000;">MAÎTRES CONTRACTUELS</th>' +
@@ -518,6 +524,9 @@ persTable(ctx.malades, 3) +
     '<th colspan="3" class="cat plain">MAÎTRES CONTRACTUELS</th>' +
   '</tr>' +
   '<tr>' +
+    '<th>H</th><th>F</th><th style="border-right:0.7pt solid #000;">T</th>' +
+    '<th>H</th><th>F</th><th style="border-right:0.7pt solid #000;">T</th>' +
+    '<th>H</th><th>F</th><th style="border-right:1.2pt solid #000;">T</th>' +
     '<th>H</th><th>F</th><th style="border-right:0.7pt solid #000;">T</th>' +
     '<th>H</th><th>F</th><th style="border-right:0.7pt solid #000;">T</th>' +
     '<th>H</th><th>F</th><th style="border-right:1.2pt solid #000;">T</th>' +
@@ -543,7 +552,16 @@ persTable(ctx.malades, 3) +
     '<td class="n" style="border-right:0.7pt solid #000;">' + p2(ra.arabe_inst_adj_t) + '</td>' +
     '<td class="n">' + p2(ra.arabe_mc_h) + '</td>' +
     '<td class="n">' + p2(ra.arabe_mc_f) + '</td>' +
-    '<td class="n">' + p2(ra.arabe_mc_t) + '</td>' +
+    '<td class="n" style="border-right:1.2pt solid #000;">' + p2(ra.arabe_mc_t) + '</td>' +
+    '<td class="n">' + p2(re.anglais_inst_h) + '</td>' +
+    '<td class="n">' + p2(re.anglais_inst_f) + '</td>' +
+    '<td class="n" style="border-right:0.7pt solid #000;">' + p2(re.anglais_inst_t) + '</td>' +
+    '<td class="n">' + p2(re.anglais_inst_adj_h) + '</td>' +
+    '<td class="n">' + p2(re.anglais_inst_adj_f) + '</td>' +
+    '<td class="n" style="border-right:0.7pt solid #000;">' + p2(re.anglais_inst_adj_t) + '</td>' +
+    '<td class="n">' + p2(re.anglais_mc_h) + '</td>' +
+    '<td class="n">' + p2(re.anglais_mc_f) + '</td>' +
+    '<td class="n">' + p2(re.anglais_mc_t) + '</td>' +
   '</tr>' +
 '</table>';
 
@@ -551,87 +569,127 @@ persTable(ctx.malades, 3) +
   }
 
   /* -----------------------------------------------------------------------
-     PAGE 5 : K + L
+     PAGE 5 : K effectifs + L handicapés + M mobiliers
      ----------------------------------------------------------------------- */
   function page5(ctx) {
-    var t = ctx.effectifs_total;
+    var t = ctx.effectifs_total || { cours: "TOTAL" };
+    var th = ctx.handicaps_total || { cours: "TOTAL" };
 
-    var html =
+    var groupesEff = ["eff", "pass", "red", "te", "ts", "sans_etat"];
+    var titresEff = [
+      "EFFECTIF", "PASSANTS", "REDOUBLANTS", "TRANSFERTS ENTRANTS",
+      "TRANSFERTS SORTANTS",
+      "Nbre d'élèves qui n'ont<br>pas de pièces d'état civil"
+    ];
+    var categoriesHand = [
+      ["mot", "HANDICAPÉS<br>MOTEUR"],
+      ["nv", "ÉLÈVES<br>NON-VOYANTS"],
+      ["mv", "ÉLÈVES<br>MALVOYANTS"],
+      ["sd", "ÉLÈVES<br>SOURDS"],
+      ["me", "ÉLÈVES<br>MALENTENDANTS"],
+      ["di", "DÉFICIENTS<br>INTELLECTUELS"],
+      ["aut", "ÉLÈVES<br>AUTISTES"],
+      ["poly", "ÉLÈVES<br>POLYHANDICAPÉS"]
+    ];
+
+    function celluleT(r, pre, derniere) {
+      return '<td class="n">' + p2(r[pre + "_g"]) + "</td>" +
+             '<td class="n">' + p2(r[pre + "_f"]) + "</td>" +
+             '<td class="n"' + (derniere ? ' style="border-right:1.2pt solid #000;"' : "") +
+             ">" + p2(r[pre + "_t"]) + "</td>";
+    }
+
+    function ligne(r, prefixes, avecNb) {
+      var out = '<td class="c">' + u(r.cours) + "</td>";
+      if (avecNb) {
+        out += '<td class="n">' + (r.nb_classes || 0) + "</td>";
+      }
+      prefixes.forEach(function (pre, i) {
+        out += celluleT(r, pre, i < prefixes.length - 1);
+      });
+      return out;
+    }
+
+    var html = '<div class="elem-p5">';
+
+    /* ---- K. Situation des effectifs ---- */
+    html +=
 '<h2 class="section">K. &nbsp; SITUATION DES EFFECTIFS</h2>' +
-'<table class="grid">' +
-  '<tr>' +
-    '<th rowspan="2" class="cat plain" style="width:6%;">COURS</th>' +
-    '<th rowspan="2" class="cat plain" style="width:5%;">Nbr<br>classe</th>' +
-    '<th colspan="3" class="cat" style="border-right:1.2pt solid #000;">EFFECTIF</th>' +
-    '<th colspan="3" class="cat" style="border-right:1.2pt solid #000;">REDOUBLANTS</th>' +
-    '<th colspan="3" class="cat" style="border-right:1.2pt solid #000;">HANDICAPÉS</th>' +
-    '<th colspan="3" class="cat" style="border-right:1.2pt solid #000;">Nbre d\'élèves qui n\'ont<br>pas de pièces d\'état civil</th>' +
-  '</tr>' +
-  '<tr>' +
-    '<th>G</th><th>F</th><th style="border-right:1.2pt solid #000;">T</th>' +
-    '<th>G</th><th>F</th><th style="border-right:1.2pt solid #000;">T</th>' +
-    '<th>G</th><th>F</th><th style="border-right:1.2pt solid #000;">T</th>' +
-    '<th>G</th><th>F</th><th style="border-right:1.2pt solid #000;">T</th>' +
-  '</tr>';
-
-    ctx.effectifs.forEach(function (e) {
-      html += '<tr>' +
-        '<td class="c">' + u(e.cours) + '</td>' +
-        '<td class="n">' + (e.nb_classes || 0) + '</td>' +
-        '<td class="n">' + e.eff_g + '</td><td class="n">' + e.eff_f + '</td>' +
-        '<td class="n" style="border-right:1.2pt solid #000;">' + e.eff_t + '</td>' +
-        '<td class="n">' + e.red_g + '</td><td class="n">' + e.red_f + '</td>' +
-        '<td class="n" style="border-right:1.2pt solid #000;">' + e.red_t + '</td>' +
-        '<td class="n">' + e.hand_g + '</td><td class="n">' + e.hand_f + '</td>' +
-        '<td class="n" style="border-right:1.2pt solid #000;">' + e.hand_t + '</td>' +
-        '<td class="n">' + e.sans_etat_g + '</td><td class="n">' + e.sans_etat_f + '</td>' +
-        '<td class="n" style="border-right:1.2pt solid #000;">' + e.sans_etat_t + '</td>' +
-      '</tr>';
+'<table class="grid p5-eff">' +
+  "<tr>" +
+    '<th rowspan="2" style="width:6%;">COURS</th>' +
+    '<th rowspan="2" style="width:5%;">NBR<br>CLASSES</th>';
+    titresEff.forEach(function (titre, i) {
+      html += '<th colspan="3" class="cat' + (i < titresEff.length - 1 ? " sep" : "") +
+              '" style="width:14.833%;">' + titre + "</th>";
     });
-
-    html +=
-  '<tr class="totale">' +
-    '<td class="c">TOTAL</td>' +
-    '<td class="n">' + (t.nb_classes || 0) + '</td>' +
-    '<td class="n">' + t.eff_g + '</td><td class="n">' + t.eff_f + '</td>' +
-    '<td class="n" style="border-right:1.2pt solid #000;">' + t.eff_t + '</td>' +
-    '<td class="n">' + t.red_g + '</td><td class="n">' + t.red_f + '</td>' +
-    '<td class="n" style="border-right:1.2pt solid #000;">' + t.red_t + '</td>' +
-    '<td class="n">' + t.hand_g + '</td><td class="n">' + t.hand_f + '</td>' +
-    '<td class="n" style="border-right:1.2pt solid #000;">' + t.hand_t + '</td>' +
-    '<td class="n">' + t.sans_etat_g + '</td><td class="n">' + t.sans_etat_f + '</td>' +
-    '<td class="n" style="border-right:1.2pt solid #000;">' + t.sans_etat_t + '</td>' +
-  '</tr>' +
-'</table>';
-
-    /* ---- L. Mobilier ---- */
-    html +=
-'<h2 class="section">L. &nbsp; MOBILIER SCOLAIRE</h2>' +
-'<table class="grid">' +
-  '<tr>' +
-    '<th style="width:40%;">Moblier</th>' +
-    '<th style="width:15%;">Bon</th>' +
-    '<th style="width:15%;">A réparer</th>' +
-    '<th style="width:15%;">Total</th>' +
-    '<th style="width:15%;">Défécit</th>' +
-  '</tr>';
-
-    ctx.mobilier.forEach(function (m) {
-      html += '<tr>' +
-        '<td>' + u(m.designation) + '</td>' +
-        '<td class="n">' + p2(m.bon) + '</td>' +
-        '<td class="n">' + p2(m.a_reparer) + '</td>' +
-        '<td class="n">' + p2(m.total) + '</td>' +
-        '<td class="n">' + p2(m.defecat) + '</td>' +
-      '</tr>';
+    html += "</tr><tr>";
+    groupesEff.forEach(function (pre, i) {
+      html += "<th>G</th><th>F</th>" +
+        '<th' + (i < groupesEff.length - 1 ? ' class="sep"' : "") + ">T</th>";
     });
-    html += '</table>';
+    html += "</tr>";
+
+    (ctx.effectifs || []).forEach(function (r) {
+      html += "<tr>" + ligne(r, groupesEff, true) + "</tr>";
+    });
+    html += '<tr class="totale">' + ligne(t, groupesEff, true) + "</tr>" +
+            "</table>";
+
+    /* ---- L. Situation des handicapés ---- */
+    html +=
+'<h2 class="section">L. &nbsp; SITUATION DES HANDICAPÉS</h2>' +
+'<table class="grid p5-hand">' +
+  "<tr>" +
+    '<th rowspan="2" style="width:7%;">COURS</th>';
+    categoriesHand.forEach(function (c, i) {
+      html += '<th colspan="3" class="cat' +
+              (i < categoriesHand.length - 1 ? " sep" : "") +
+              '" style="width:11.625%;">' + c[1] + "</th>";
+    });
+    html += "</tr><tr>";
+    categoriesHand.forEach(function (c, i) {
+      html += "<th>G</th><th>F</th>" +
+        '<th' + (i < categoriesHand.length - 1 ? ' class="sep"' : "") + ">T</th>";
+    });
+    html += "</tr>";
+
+    (ctx.handicaps || []).forEach(function (r) {
+      html += "<tr>" + ligne(r, categoriesHand.map(function (c) { return c[0]; })) +
+              "</tr>";
+    });
+    html += '<tr class="totale">' +
+            ligne(th, categoriesHand.map(function (c) { return c[0]; })) +
+            "</tr></table>";
+
+    /* ---- M. Mobiliers scolaires ---- */
+    html +=
+'<h2 class="section">M. &nbsp; MOBILIERS SCOLAIRES</h2>' +
+'<table class="grid p5-mob">' +
+  "<tr>" +
+    '<th style="width:48%; text-align:left; font-style:italic;">Mobilier</th>' +
+    '<th style="width:13%; font-style:italic;">Bon</th>' +
+    '<th style="width:13%; font-style:italic;">A réparer</th>' +
+    '<th style="width:13%; font-style:italic;">Total</th>' +
+    '<th style="width:13%; font-style:italic;">Déficit</th>' +
+  "</tr>";
+
+    (ctx.mobilier || []).forEach(function (m) {
+      html += "<tr>" +
+        "<td>" + u(m.designation) + "</td>" +
+        '<td class="n">' + p2(m.bon) + "</td>" +
+        '<td class="n">' + p2(m.a_reparer) + "</td>" +
+        '<td class="n">' + p2(m.total) + "</td>" +
+        '<td class="n">' + p2(m.defecat) + "</td>" +
+      "</tr>";
+    });
+    html += "</table></div>";
 
     return html;
   }
 
   /* -----------------------------------------------------------------------
-     TABLEAU 5 COLONNES RÉUTILISABLE (M, N, O, P)
+     TABLEAU 5 COLONNES RÉUTILISABLE (N, O, P, Q)
      ----------------------------------------------------------------------- */
   function stuffTable(list, min, titreEntete) {
     var html =
@@ -663,23 +721,23 @@ persTable(ctx.malades, 3) +
   }
 
   /* -----------------------------------------------------------------------
-     PAGE 6 : M
+     PAGE 6 : N
      ----------------------------------------------------------------------- */
   function page6(ctx) {
-    return '<h2 class="section">M. &nbsp; RECENSESEMENT DES MANUELS</h2>' +
+    return '<h2 class="section">N. &nbsp; RECENSESEMENT DES MANUELS</h2>' +
            stuffTable(ctx.manuels, 6, "Titre");
   }
 
   /* -----------------------------------------------------------------------
-     PAGE 7 : N + O + P + signature
+     PAGE 7 : O + P + Q + signature
      ----------------------------------------------------------------------- */
   function page7(ctx) {
     var html =
-'<h2 class="section">N. &nbsp; AUTRES MANUELS DISPONIBLES A L\'ÉCOLE</h2>' +
+'<h2 class="section">O. &nbsp; AUTRES MANUELS DISPONIBLES A L\'ÉCOLE</h2>' +
 stuffTable(ctx.autres_manuels, 6, "Titre") +
-'<h2 class="section">O. &nbsp; RECENSESEMENT DU MATÉRIEL DIDACTIQUE</h2>' +
+'<h2 class="section">P. &nbsp; RECENSESEMENT DU MATÉRIEL DIDACTIQUE</h2>' +
 stuffTable(ctx.materiel, 14, "Désignation") +
-'<h2 class="section">P. &nbsp; AUTRES MATÉRIEL DISPONIBLE A L\'ÉCOLE</h2>' +
+'<h2 class="section">Q. &nbsp; AUTRES MATÉRIEL DISPONIBLE A L\'ÉCOLE</h2>' +
 stuffTable(ctx.autres_materiels, 4, "Désignation") +
 '<div class="signature">Le Directeur</div>' +
 '<div class="pied">Généré le ' + u(ctx.meta.soumission) +
@@ -696,9 +754,9 @@ stuffTable(ctx.autres_materiels, 4, "Désignation") +
     "E + F + G",
     "H + I — Double-flux et multigrades",
     "J — Personnel",
-    "K + L — Effectifs et mobilier",
-    "M — Manuels",
-    "N + O + P + signature"
+    "K + L + M — Effectifs, handicapés et mobilier",
+    "N — Manuels",
+    "O + P + Q + signature"
   ];
 
   /** Renvoie le tableau des 7 contenus de page (sans le conteneur). */

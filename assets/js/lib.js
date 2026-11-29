@@ -1,6 +1,6 @@
 /* =========================================================================
    lib.js — Construction du contexte du rapport
-   Transforme les données brutes du formulaire (sections A → P)
+   Transforme les données brutes du formulaire (sections A → Q)
    en contexte prêt à être rendu par rapport.js.
    ========================================================================= */
 (function (global) {
@@ -23,6 +23,14 @@
     /* legacy : colonne Type supprimée du rapport */
     statut_directeur: { titulaire: "TITULAIRE", interimaire: "INTÉRIMAIRE" },
     discipline: { francais: "FRANÇAIS", arabe: "ARABE", anglais: "ANGLAIS" },
+    sexe: { m: "M", f: "F" },
+    fonction: {
+      directeur: "DIRECTEUR", directrice: "DIRECTRICE",
+      adjoint: "ADJOINT", adjointe: "ADJOINTE",
+      enseignant: "ENSEIGNANT", enseignante: "ENSEIGNANTE",
+      maitre_contractuel: "MAÎTRE CONTRACTUEL",
+      maitresse_contractuelle: "MAÎTRESSE CONTRACTUELLE"
+    },
     provenance: {
       etat: "ÉTAT", cge: "CGE", caritas: "CARITAS",
       plan_international: "PLAN INTERNATIONAL", relit: "RELIT",
@@ -59,6 +67,18 @@
   var COURS = [
     ["eff_ci", "CI"], ["eff_cp", "CP"], ["eff_ce1", "CE1"],
     ["eff_ce2", "CE2"], ["eff_cm1", "CM1"], ["eff_cm2", "CM2"]
+  ];
+
+  /* L — Situation des handicapés : 8 catégories officielles. */
+  var CATEGORIES_HANDICAPES = [
+    ["mot", "Handicapés moteur"],
+    ["nv", "Élèves non-voyants"],
+    ["mv", "Élèves malvoyants"],
+    ["sd", "Élèves sourds"],
+    ["me", "Élèves malentendants"],
+    ["di", "Déficients intellectuels"],
+    ["aut", "Élèves autistes"],
+    ["poly", "Élèves polyhandicapés"]
   ];
 
   /* H — Classes double-flux : 6 niveaux. */
@@ -359,6 +379,8 @@
         num: num(item.num_ligne) || (idx + 1),
         prenom: txt(item.prenom).toUpperCase(),
         nom: txt(item.nom).toUpperCase(),
+        sexe: lab("sexe", item.sexe, ""),
+        fonction: lab("fonction", item.fonction, ""),
         grade: txt(item.grade),
         matricule: txt(item.matricule),
         discipline: lab("discipline", item.discipline),
@@ -389,12 +411,20 @@
     var raKeys = ["arabe_inst_h", "arabe_inst_f", "arabe_inst_t",
                   "arabe_inst_adj_h", "arabe_inst_adj_f", "arabe_inst_adj_t",
                   "arabe_mc_h", "arabe_mc_f", "arabe_mc_t"];
-    var recap_fr = {}, recap_ar = {};
+    var reKeys = ["anglais_inst_h", "anglais_inst_f", "anglais_inst_t",
+                  "anglais_inst_adj_h", "anglais_inst_adj_f", "anglais_inst_adj_t",
+                  "anglais_mc_h", "anglais_mc_f", "anglais_mc_t"];
+    var recap_fr = {}, recap_ar = {}, recap_en = {};
     rfKeys.forEach(function (k) { recap_fr[k] = num(val(f, k, "recap_francais/")); });
     raKeys.forEach(function (k) { recap_ar[k] = num(val(f, k, "recap_arabe/")); });
+    reKeys.forEach(function (k) { recap_en[k] = num(val(f, k, "recap_anglais/")); });
 
     /* --- K. Effectifs --- */
-    var totalKeys = ["eff_g", "eff_f", "eff_t", "red_g", "red_f", "red_t",
+    var totalKeys = ["eff_g", "eff_f", "eff_t",
+                     "pass_g", "pass_f", "pass_t",
+                     "red_g", "red_f", "red_t",
+                     "te_g", "te_f", "te_t",
+                     "ts_g", "ts_f", "ts_t",
                      "hand_g", "hand_f", "hand_t",
                      "sans_etat_g", "sans_etat_f", "sans_etat_t"];
     var total = {};
@@ -406,16 +436,90 @@
       var row = { cours: label };
       totalKeys.forEach(function (k) {
         row[k] = num(val(f, k, grp + "/"));
-        total[k] += row[k];
       });
+      /* Anciens rapports : le total T peut manquer, on le recalcule. */
+      ["eff", "pass", "red", "te", "ts", "sans_etat"].forEach(function (pre) {
+        if (!row[pre + "_t"]) {
+          row[pre + "_t"] = row[pre + "_g"] + row[pre + "_f"];
+        }
+      });
+      if (!row.hand_t) { row.hand_t = row.hand_g + row.hand_f; }
+      totalKeys.forEach(function (k) { total[k] += row[k]; });
       row.nb_classes = num(val(f, "nb_classes", grp + "/"));
       totalClasses += row.nb_classes;
       return row;
     });
+
+    /* --- L. Situation des handicapés ---
+       Nouveaux rapports : 8 catégories. Anciens rapports : le handicap
+       générique de K est repris dans la première catégorie (moteur). */
+    var aDesHandicaps = Object.keys(f).some(function (k) {
+      return k.indexOf("handicaps/") === 0;
+    });
+    var handicaps = COURS.map(function (pair, i) {
+      var grp = pair[0], label = pair[1];
+      var row = { cours: label };
+      CATEGORIES_HANDICAPES.forEach(function (cat) {
+        var pre = cat[0];
+        if (aDesHandicaps) {
+          row[pre + "_g"] = num(val(f, pre + "_g", "handicaps/" + grp + "/"));
+          row[pre + "_f"] = num(val(f, pre + "_f", "handicaps/" + grp + "/"));
+          row[pre + "_t"] = num(val(f, pre + "_t", "handicaps/" + grp + "/"));
+        } else if (pre === "mot") {
+          row.mot_g = effectifs[i].hand_g;
+          row.mot_f = effectifs[i].hand_f;
+          row.mot_t = effectifs[i].hand_t ||
+                      (effectifs[i].hand_g + effectifs[i].hand_f);
+        } else {
+          row[pre + "_g"] = 0;
+          row[pre + "_f"] = 0;
+          row[pre + "_t"] = 0;
+        }
+        if (!row[pre + "_t"]) {
+          row[pre + "_t"] = row[pre + "_g"] + row[pre + "_f"];
+        }
+      });
+      return row;
+    });
+
+    var handicaps_total = { cours: "TOTAL" };
+    CATEGORIES_HANDICAPES.forEach(function (cat) {
+      ["g", "f", "t"].forEach(function (s) {
+        var cle = cat[0] + "_" + s;
+        handicaps_total[cle] = handicaps.reduce(function (somme, row) {
+          return somme + num(row[cle]);
+        }, 0);
+      });
+    });
+
+    /* Les indicateurs « handicapés » restent disponibles pour l'analyse et
+       les anciens exports : total des 8 catégories des nouveaux rapports. */
+    if (aDesHandicaps) {
+      effectifs.forEach(function (row, i) {
+        var g = 0, f = 0, t = 0;
+        CATEGORIES_HANDICAPES.forEach(function (cat) {
+          g += handicaps[i][cat[0] + "_g"];
+          f += handicaps[i][cat[0] + "_f"];
+          t += handicaps[i][cat[0] + "_t"];
+        });
+        row.hand_g = g;
+        row.hand_f = f;
+        row.hand_t = t;
+      });
+      total.hand_g = 0;
+      total.hand_f = 0;
+      total.hand_t = 0;
+      effectifs.forEach(function (row) {
+        total.hand_g += row.hand_g;
+        total.hand_f += row.hand_f;
+        total.hand_t += row.hand_t;
+      });
+    }
+
     var total_row = { cours: "TOTAL", nb_classes: totalClasses };
     totalKeys.forEach(function (k) { total_row[k] = total[k]; });
 
-    /* --- L. Mobilier --- */
+    /* --- M. Mobiliers --- */
     var mobilier = MOBILIER.map(function (pair) {
       var grp = pair[0], label = pair[1];
       var inside = grp + "/";
@@ -428,7 +532,7 @@
       };
     });
 
-    /* --- M, N, O, P. Manuels & matériel --- */
+    /* --- N, O, P, Q. Manuels & matériel --- */
     function stuff(item) {
       return {
         titre: txt(item.titre || item.designation),
@@ -475,11 +579,14 @@
       malades: malades,
       recap_fr: recap_fr,
       recap_ar: recap_ar,
+      recap_en: recap_en,
       double_flux: double_flux,
       multigrades: multigrades,
       multigrades_total: mgTotal,
       effectifs: effectifs,
       effectifs_total: total_row,
+      handicaps: handicaps,
+      handicaps_total: handicaps_total,
       mobilier: mobilier,
       manuels: manuels,
       autres_manuels: autres_manuels,
@@ -527,6 +634,7 @@
   global.RR.LABELS = LABELS;
   global.RR.MOBILIER = MOBILIER;
   global.RR.COURS = COURS;
+  global.RR.CATEGORIES_HANDICAPES = CATEGORIES_HANDICAPES;
   global.RR.flatten = flatten;
   global.RR.val = val;
   global.RR.rows = rows;

@@ -257,12 +257,21 @@ a { color: #1f4e79; }
 .table-saisie thead th.hand  { background: #2e9e5b; color: #ffffff; }   /* HANDICAPÉS : vert */
 .table-saisie thead th.grp.etat,
 .table-saisie thead th.etat  { background: #8e44ad; color: #ffffff; }   /* ÉTAT CIVIL : violet */
+.table-saisie thead th.grp.pass,
+.table-saisie thead th.pass  { background: #00838f; color: #ffffff; }   /* PASSANTS : cyan */
+.table-saisie thead th.grp.te,
+.table-saisie thead th.te    { background: #2e9e5b; color: #ffffff; }   /* TRANSF. ENTRANTS : vert */
+.table-saisie thead th.grp.ts,
+.table-saisie thead th.ts    { background: #7b4fa0; color: #ffffff; }   /* TRANSF. SORTANTS : violet */
 
 /* Sous-ligne G / F / T : teinte claire de la même couleur */
 .table-saisie thead tr:nth-child(2) th.eff  { background: #d6e8f7; color: #144f7d; }
 .table-saisie thead tr:nth-child(2) th.red  { background: #fde3c8; color: #96480a; }
 .table-saisie thead tr:nth-child(2) th.hand { background: #d4efdf; color: #1c6b3e; }
 .table-saisie thead tr:nth-child(2) th.etat { background: #ecd9f2; color: #5f2d78; }
+.table-saisie thead tr:nth-child(2) th.pass { background: #d2eeef; color: #00565c; }
+.table-saisie thead tr:nth-child(2) th.te   { background: #d4efdf; color: #1c6b3e; }
+.table-saisie thead tr:nth-child(2) th.ts   { background: #e9dcf3; color: #4d2a6b; }
 
 /* --- Section H : récapitulation — une couleur par catégorie --- */
 .table-saisie thead th.grp.inst,
@@ -327,12 +336,29 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .table-saisie.mg .cat-mg.gp2 { background: #e8f0fa; color: #144f7d; }
 .table-saisie.mg .cat-mg.gp12 { background: #f3e8f8; color: #5f2d78; }
 .table-saisie .total-mg { background: #f5f7fa; }
+.table-saisie tr.totale td { background: #eef2f7; font-weight: 700; }
 .table-saisie input.calc {
   background: #eef2f7; color: #1f4e79; font-weight: 700;
   border-color: #b9c9dc; cursor: default;
 }
-.table-saisie.df { min-width: 900px; }
+.table-saisie.df { min-width: 1320px; }
 .table-saisie.mg { min-width: 1100px; }
+/* Double-flux : au moins 3 chiffres visibles dans chaque cellule
+   (48 px, y compris sur téléphone ; le tableau défile horizontalement). */
+.table-saisie.df input[data-type="num"] {
+  width: 48px;
+  min-width: 48px;
+  padding-left: 2px;
+  padding-right: 2px;
+}
+/* J / suppléants / malades : 14 colonnes, champs dates et noms lisibles. */
+.table-saisie[data-repeat="enseignant"],
+.table-saisie[data-repeat="suppleant"],
+.table-saisie[data-repeat="malade"] { min-width: 1400px; }
+/* K (20 colonnes) et L (25 colonnes) : garder des cases lisibles,
+   le défilement horizontal est assuré par .table-defilement. */
+.table-saisie[data-table="effectifs"] { min-width: 1500px; }
+.table-saisie[data-table="handicaps"] { min-width: 1800px; }
 
 /* Aide au défilement des grands tableaux : masquée sur ordinateur,
    affichée uniquement dans la media query téléphone ci-dessous. */
@@ -525,8 +551,8 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
   .table-saisie.mg { min-width: 0; }
   .table-saisie.df input[data-type="num"],
   .table-saisie.mg input[data-type="num"] {
-    width: 44px;
-    min-width: 44px;
+    width: 48px;
+    min-width: 48px;
     padding-left: 2px;
     padding-right: 2px;
   }

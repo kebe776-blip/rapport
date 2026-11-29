@@ -11,7 +11,7 @@
   var esc = R.esc;
 
   var conteneur = null;   /* élément qui reçoit le HTML du formulaire */
-  var donnees = {};       /* objet en cours de saisie (sections A → P) */
+  var donnees = {};       /* objet en cours de saisie (sections A → Q) */
   var minuteur = null;
 
   /* -----------------------------------------------------------------------
@@ -102,8 +102,7 @@
       corps += champHTML(sec, sec.champs[i]);
     }
     corps += "</div>";
-    return '<details class="section-form" data-sec="' + sec.lettre + '"' +
-             (sec.lettre === "A" ? " open" : "") + ">" +
+    return '<details class="section-form" data-sec="' + sec.lettre + '" open>' +
              "<summary>" + sec.lettre + ". " + esc(sec.titre) +
              '<span class="badge" data-badge="' + sec.lettre + '">0</span></summary>' +
              '<div class="corps">' + corps + "</div></details>";
@@ -155,9 +154,10 @@
 
   function tableauRepeatHTML(def) {
     var cleTitre = def.cle_titre;
+    var existantes = (donnees[def.cle] || []).length;
     var nb = def.valeurs ? def.valeurs.length
-           : (def.fixe ? (def.min || 1)
-                       : Math.max(def.min || 1, (donnees[def.cle] || []).length, 1));
+           : (def.fixe ? Math.max(def.min || 1, existantes)
+                       : Math.max(def.min || 1, existantes, 1));
     var aide = def.fixe
       ? "Nombre de lignes fixé selon le modèle officiel."
       : "complétez autant de lignes que nécessaire.";
@@ -312,7 +312,7 @@
 
   function recapHTML() {
     var html = '<details class="section-form" open>' +
-      '<summary>J. RÉCAPITULATION DU PERSONNEL (FRANÇAIS / ARABE)' +
+      '<summary>J. RÉCAPITULATION DU PERSONNEL (FRANÇAIS / ARABE / ANGLAIS)' +
       '<span class="badge" data-badge="J">0</span></summary><div class="corps">' +
       '<div class="petit mb">Totaux H / F / T — le Total se calcule automatiquement ' +
       '(H + F).</div>';
@@ -347,61 +347,84 @@
     return html;
   }
 
-  /* --- Effectifs K --- */
-  function effectifsHTML() {
-    var cols = D.EFFECTIFS.colonnes;
+  /* --- K / L — tableaux fixes à lignes CI → CM2 et ligne TOTAL --- */
+  function tableauFixeHTML(def, cleTable) {
+    var groupes = def.groupes || def.categories;
+    var avecNb = !!def.nb_classes;
     var html = '<details class="section-form" open>' +
-      '<summary>K. SITUATION DES EFFECTIFS' +
-      '<span class="badge" data-badge="K">0</span></summary><div class="corps">' +
-      '<div class="petit mb">Les totaux (T) se calculent automatiquement : G + F.</div>' +
-      '<div class="table-defilement"><table class="table-saisie">' +
-      '<thead>' +
-      '<tr>' +
+      '<summary>' + esc(def.lettre) + '. ' + esc(def.titre) +
+      '<span class="badge" data-badge="' + esc(def.lettre) + '">0</span>' +
+      '</summary><div class="corps">' +
+      '<div class="petit mb">' + esc(def.aide) + "</div>" +
+      '<div class="table-defilement"><table class="table-saisie" ' +
+      'data-table="' + cleTable + '"><thead><tr>' +
         '<th rowspan="2" style="width:70px;">COURS</th>' +
-        '<th rowspan="2">Nbr<br>classe</th>' +
-        '<th colspan="3" class="grp eff">EFFECTIF</th>' +
-        '<th colspan="3" class="grp red">REDOUBLANTS</th>' +
-        '<th colspan="3" class="grp hand">HANDICAPÉS</th>' +
-        '<th colspan="3" class="grp etat">Nbre d\'élèves qui n\'ont<br>pas de pièces d\'état civil</th>' +
-      '</tr>' +
-      '<tr>' +
-        '<th class="eff">G</th><th class="eff">F</th><th class="eff">T</th>' +
-        '<th class="red">G</th><th class="red">F</th><th class="red">T</th>' +
-        '<th class="hand">G</th><th class="hand">F</th><th class="hand">T</th>' +
-        '<th class="etat">G</th><th class="etat">F</th><th class="etat">T</th>' +
-      '</tr>' +
-      '</thead><tbody>';
-    D.EFFECTIFS.groupes.forEach(function (g) {
-      html += '<tr data-groupe="' + g[0] + '"><td class="num">' + esc(g[1]) + "</td>";
-      cols.forEach(function (c) {
-        var path = "effectifs." + g[0] + "." + c.n;
-        html += "<td>";
-        if (c.t === "select") {
-          html += '<select data-path="' + path + '" data-n="' + c.n +
-                  '" data-type="text">' + optionsHTML(c.opts, "") + "</select>";
-        } else {
-          html += '<input type="number" min="0" data-path="' + path +
-                  '" data-n="' + c.n + '" data-type="num"' +
-                  (c.calc ? ' data-calc="' + c.calc + '"' : "") +
-                  (c.auto ? ' data-auto="1"' : "") + ' value="0">';
-        }
-        html += "</td>";
+        (avecNb ? '<th rowspan="2">NBR<br>CLASSES</th>' : "");
+
+    groupes.forEach(function (g) {
+      html += '<th colspan="3" class="grp ' + g[2] + '">' + esc(g[1]) + "</th>";
+    });
+    html += "</tr><tr>";
+    groupes.forEach(function (g) {
+      html += '<th class="' + g[2] + '">G</th>' +
+              '<th class="' + g[2] + '">F</th>' +
+              '<th class="' + g[2] + '">T</th>';
+    });
+    html += "</tr></thead><tbody>";
+
+    function cellule(path, c, total) {
+      return "<td>" +
+        '<input type="number" min="0" data-type="num"' +
+        (total ? ' readonly class="calc"' : "") +
+        ' data-path="' + path + '" data-n="' + c.n + '"' +
+        (c.calc && !total ? ' data-calc="' + c.calc + '"' : "") +
+        (c.auto ? ' data-auto="1"' : "") + ' value="0">' +
+        "</td>";
+    }
+
+    def.lignes.forEach(function (l, i) {
+      html += '<tr data-ligne="' + i + '">' +
+        '<td class="libelle-ligne"><b>' + esc(l[1]) + "</b></td>";
+      if (avecNb) {
+        html += cellule(cleTable + "." + l[0] + ".nb_classes",
+                        { n: "nb_classes" }, false);
+      }
+      def.colonnes.forEach(function (c) {
+        html += cellule(cleTable + "." + l[0] + "." + c.n, c, false);
       });
       html += "</tr>";
     });
-    html += "</tbody></table></div></div></details>";
+
+    html += '<tr data-ligne="total" class="totale">' +
+      '<td class="libelle-ligne"><b>TOTAL</b></td>';
+    if (avecNb) {
+      html += cellule(cleTable + "_total.nb_classes", { n: "nb_classes" }, true);
+    }
+    def.colonnes.forEach(function (c) {
+      html += cellule(cleTable + "_total." + c.n, c, true);
+    });
+    html += "</tr></tbody></table></div></div></details>";
     return html;
   }
 
-  /* --- Mobilier L --- */
+  function effectifsHTML() {
+    return tableauFixeHTML(D.EFFECTIFS, "effectifs");
+  }
+
+  function handicapesHTML() {
+    return tableauFixeHTML(D.HANDICAPES, "handicaps");
+  }
+
+  /* --- Mobiliers M --- */
   function mobilierHTML() {
     var cols = D.MOBILIER.colonnes;
     var html = '<details class="section-form" open>' +
-      '<summary>L. MOBILIER SCOLAIRE' +
-      '<span class="badge" data-badge="L">0</span></summary><div class="corps">' +
+      '<summary>' + esc(D.MOBILIER.lettre) + '. ' + esc(D.MOBILIER.titre) +
+      '<span class="badge" data-badge="' + esc(D.MOBILIER.lettre) + '">0</span>' +
+      '</summary><div class="corps">' +
       '<div class="petit mb">Total = Bon + À réparer (calcul automatique, modifiable).</div>' +
       '<div class="table-defilement"><table class="table-saisie">' +
-      '<thead><tr><th style="width:34%;">Désignation</th>';
+      '<thead><tr><th style="width:34%;">Mobilier</th>';
     cols.forEach(function (c) { html += "<th>" + esc(c.l) + "</th>"; });
     html += '<th style="width:40px;"></th></tr></thead><tbody>';
     D.MOBILIER.lignes.forEach(function (l) {
@@ -426,13 +449,13 @@
     conteneur = el;
     var html = "";
 
-    /* Navigation rapide A → P */
+    /* Navigation rapide A → Q */
     html += '<div class="carte"><div style="display:flex; gap:6px; flex-wrap:wrap;">';
     D.SECTIONS.forEach(function (s) {
       html += '<a class="btn gris petit" href="#sec_' + s.lettre + '" ' +
               'data-aller="' + s.lettre + '">' + s.lettre + "</a>";
     });
-    ["H", "I", "J", "K", "L", "M", "N", "O", "P"].forEach(function (l) {
+    ["H", "I", "J", "K", "L", "M", "N", "O", "P", "Q"].forEach(function (l) {
       html += '<a class="btn gris petit" href="#sec_' + l + '" data-aller="' + l + '">' +
               l + "</a>";
     });
@@ -448,7 +471,7 @@
     html += '<div id="sec_J">' + tableauRepeatHTML({
       lettre: "J", cle: "enseignant", titre: "SITUATION DU PERSONNEL ENSEIGNANT",
       colonnes: D.PERSONNEL[0].colonnes, min: D.PERSONNEL[0].min, fixe: true,
-      soustitre: "20 lignes — inscrire le Directeur en première ligne"
+      soustitre: "19 lignes — inscrire le Directeur et mettre le cours qu'il tient ou préciser s'il est déchargé"
     }) + "</div>";
 
     D.PERSONNEL.slice(1).forEach(function (p) {
@@ -461,7 +484,8 @@
 
     html += '<div id="sec_recap">' + recapHTML() + "</div>";
     html += '<div id="sec_K">' + effectifsHTML() + "</div>";
-    html += '<div id="sec_L">' + mobilierHTML() + "</div>";
+    html += '<div id="sec_L">' + handicapesHTML() + "</div>";
+    html += '<div id="sec_M">' + mobilierHTML() + "</div>";
 
     D.LISTES.forEach(function (L) {
       html += '<div id="sec_' + L.lettre + '">' + tableauRepeatHTML({
@@ -669,6 +693,13 @@
     if (el.getAttribute("data-n") === "bon" || el.getAttribute("data-n") === "a_reparer") {
       calcTotalMobilier(el);
     }
+    /* Tableaux K (effectifs) et L (handicapés) : ligne TOTAL. */
+    var tableFixe = el.closest && el.closest("table[data-table]");
+    if (tableFixe && el.getAttribute("data-n") !== "total") {
+      var nomTable = tableFixe.getAttribute("data-table");
+      if (nomTable === "effectifs") { sommerTable("effectifs", D.EFFECTIFS); }
+      if (nomTable === "handicaps") { sommerTable("handicaps", D.HANDICAPES); }
+    }
     var nomChamp = el.getAttribute("data-n");
     if (nomChamp && /_[hf]$/.test(nomChamp)) {
       calcRecap(el, nomChamp.replace(/_[hf]$/, ""));
@@ -712,6 +743,59 @@
     var somme = (parseFloat(bon && bon.value) || 0) + (parseFloat(rep && rep.value) || 0);
     total.value = somme;
     setPath(donnees, total.getAttribute("data-path"), somme);
+  }
+
+  /** Ligne TOTAL d'un tableau fixe K / L = somme des six cours. */
+  function sommerTable(cleTable, def) {
+    var table = conteneur.querySelector('table[data-table="' + cleTable + '"]');
+    if (!table) { return; }
+    var cols = def.colonnes.map(function (c) { return c.n; });
+    if (def.nb_classes) { cols = ["nb_classes"].concat(cols); }
+    var total = table.querySelector('tr[data-ligne="total"]');
+    if (!total) { return; }
+    cols.forEach(function (col) {
+      var somme = 0;
+      def.lignes.forEach(function (l, i) {
+        var tr = table.querySelector('tr[data-ligne="' + i + '"]');
+        var el = tr && tr.querySelector('[data-n="' + col + '"]');
+        somme += el ? (parseFloat(el.value) || 0) : 0;
+      });
+      var cible = total.querySelector('[data-n="' + col + '"]');
+      if (cible) {
+        cible.value = somme;
+        setPath(donnees, cible.getAttribute("data-path"), somme);
+      }
+    });
+  }
+
+  /** Recalcule T = G + F et la ligne TOTAL des tableaux K / L. */
+  function recalculerTableauxFixes() {
+    [["effectifs", D.EFFECTIFS], ["handicaps", D.HANDICAPES]]
+      .forEach(function (paire) {
+        var cleTable = paire[0], def = paire[1];
+        if (!def) { return; }
+        var table = conteneur.querySelector(
+          'table[data-table="' + cleTable + '"]');
+        if (!table) { return; }
+        var prefixes = (def.groupes || def.categories).map(function (g) {
+          return g[0];
+        });
+        def.lignes.forEach(function (l, i) {
+          var tr = table.querySelector('tr[data-ligne="' + i + '"]');
+          if (!tr) { return; }
+          prefixes.forEach(function (pre) {
+            var g = tr.querySelector('[data-n="' + pre + '_g"]');
+            var f = tr.querySelector('[data-n="' + pre + '_f"]');
+            var t = tr.querySelector('[data-n="' + pre + '_t"]');
+            if (!g || !f || !t) { return; }
+            var somme = (parseFloat(g.value) || 0) +
+                        (parseFloat(f.value) || 0);
+            t.value = somme;
+            setPath(donnees, t.getAttribute("data-path"), somme);
+          });
+        });
+        sommerTable(cleTable, def);
+      });
   }
 
   /** H — Double-flux : T = G + F pour chaque niveau. */
@@ -902,8 +986,30 @@
   /* -----------------------------------------------------------------------
      REMPLISSAGE À PARTIR D'UN OBJET
      ----------------------------------------------------------------------- */
+  /** Anciens rapports : le handicap générique de K devient la catégorie
+   *  « handicapés moteur » de L, pour ne pas perdre le total saisi. */
+  function reporterHandicapesAnciens(obj) {
+    if (!obj || !obj.effectifs || typeof obj.effectifs !== "object") { return; }
+    var deja = obj.handicaps;
+    if (deja && typeof deja === "object" && Object.keys(deja).length) { return; }
+    var out = {}, any = false;
+    D.EFFECTIFS.lignes.forEach(function (l, i) {
+      var src = Array.isArray(obj.effectifs) ? obj.effectifs[i]
+                                             : obj.effectifs[l[0]];
+      src = src && typeof src === "object" ? src : {};
+      var g = parseFloat(src.hand_g) || 0;
+      var f = parseFloat(src.hand_f) || 0;
+      var t = parseFloat(src.hand_t) || 0;
+      if (!t) { t = g + f; }
+      if (g || f || t) { any = true; }
+      out[l[0]] = { mot_g: g, mot_f: f, mot_t: t };
+    });
+    if (any) { obj.handicaps = out; }
+  }
+
   function remplir(obj) {
     donnees = obj || {};
+    reporterHandicapesAnciens(donnees);
     /* champs simples */
     Array.prototype.forEach.call(conteneur.querySelectorAll("[data-path]"), function (el) {
       if (el.hasAttribute("data-n")) { return; }   /* géré par les tableaux */
@@ -922,8 +1028,7 @@
       var tbody = table.tBodies[0];
       tbody.innerHTML = "";
       var nb = def.valeurs ? def.valeurs.length
-             : (def.fixe ? (def.min || 1)
-                         : Math.max(lignes && lignes.length ? lignes.length : 0, 1));
+             : Math.max(def.min || 1, lignes ? lignes.length : 0);
       for (var i = 0; i < nb; i++) {
         tbody.insertAdjacentHTML("beforeend",
           ligneRepeat(cle, def.colonnes, i, def.cle_titre, def));
@@ -942,17 +1047,18 @@
     /* effectifs / mobilier / récap */
     Array.prototype.forEach.call(
       conteneur.querySelectorAll('table [data-path][data-n]'), function (el) {
-        if (el.readOnly) { return; }   /* titres officiels (M, O) : ne pas effacer */
+        if (el.readOnly) { return; }   /* titres officiels (N, P) : ne pas effacer */
         var v = getPath(donnees, el.getAttribute("data-path"));
         if (v === undefined || v === null) { v = el.type === "number" ? 0 : ""; }
         el.value = v;
       });
 
-    /* Les nouveaux tableaux H / I ont des cellules calculées : on les
-       remplit après coup, y compris pour les anciens brouillons qui ne
-       contiennent pas encore ces totaux. */
+    /* Tableaux H / I / K / L : cellules calculées remplies après coup,
+       y compris pour les anciens brouillons qui ne contiennent pas encore
+       ces totaux. */
     recalcDoubleFlux();
     recalcMultigrades();
+    recalculerTableauxFixes();
 
     mettreAJourBadges();
   }

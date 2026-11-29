@@ -650,8 +650,8 @@
      Deux classeurs selon le type (config.js TYPES) :
        - xlsx_js renseigné → modèle OFFICIEL du type, chargé à la demande
          (succinct préscolaire : 3 feuilles, assets/js/xlsx-succinct.js) ;
-       - sinon → classeur élémentaire de 8 feuilles (xlsx-modele.js +
-         xlsx-export.js).
+       - sinon → classeur élémentaire officiel de 11 feuilles, stylé
+         (xlsx-js-style + xlsx-modele.js + xlsx-export.js).
      Construit à partir des rapports complets lus en base, sous la session
      Inspection déjà connectée. */
   $("btn-xlsx").addEventListener("click", async function () {
@@ -664,13 +664,15 @@
       }
       await modelePret();
       progres("Chargement du module XLSX…", 10);
-      var scripts = ["assets/vendor/xlsx.full.min.js"];
+      var scripts;
       if (Array.isArray(typeInfo.xlsx_js)) {
-        scripts = scripts.concat(typeInfo.xlsx_js);
+        scripts = ["assets/vendor/xlsx.full.min.js"].concat(typeInfo.xlsx_js);
       } else if (typeInfo.xlsx_js) {
-        scripts.push(typeInfo.xlsx_js);
+        scripts = ["assets/vendor/xlsx.full.min.js", typeInfo.xlsx_js];
       } else {
-        scripts.push("assets/js/xlsx-modele.js", "assets/js/xlsx-export.js");
+        scripts = ["assets/vendor/xlsx-js-style.min.js",
+                   "assets/js/xlsx-modele.js?v=12",
+                   "assets/js/xlsx-export.js?v=12"];
       }
       await window.RR.chargerScripts(scripts);
       progres("Lecture des rapports…", 25);
@@ -686,7 +688,7 @@
         ? moduleXlsx.creer(complets)
         : window.RR.xlsx.creer(complets);
       var nom = typeof res === "string" ? res : res.nom;
-      var nbFeuilles = typeof res === "string" ? 8 : (res.feuilles || 3);
+      var nbFeuilles = typeof res === "string" ? 11 : (res.feuilles || 3);
       msg("msg-admin", "ok", "Export téléchargé : <b>" +
           window.RR.esc(nom) + "</b> (" + complets.length +
           " rapport(s), " + nbFeuilles + " feuilles).");

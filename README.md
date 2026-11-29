@@ -12,7 +12,7 @@ Cinq types de rapports sont disponibles à ce jour (plus les types
 
 | Type | Formulaire | PDF |
 |---|---|---|
-| **Rapport général de rentrée élémentaire** | `general-elementaire.html` (sections A → P) | **7 pages A4 paysage** |
+| **Rapport général de rentrée élémentaire** | `general-elementaire.html` (sections A → Q) | **7 pages A4 paysage** |
 | **Rapport général de rentrée préscolaire** | `general-prescolaire.html` (sections A → M) | **5 pages A4 paysage** |
 | **Rapport général de rentrée moyen & secondaire** | `general-moyen.html` (11 feuilles officielles) | **14 pages A4 mixtes** : 6 portraits + 8 paysages |
 | **Rapport succinct de rentrée préscolaire** | `succinct-prescolaire.html` (modèle condensé) | **2 pages A4 mixtes** : page 1 **paysage**, page 2 **portrait** |
@@ -27,7 +27,7 @@ Cinq types de rapports sont disponibles à ce jour (plus les types
 
 | Étape | Ce qui se passe |
 |---|---|
-| **1. Saisie** | Le directeur ouvre la page d'accueil `index.html` (menu des rapports), choisit **Rapport général de rentrée élémentaire** et remplit les sections **A → P**. Fonctionne **sans réseau** : la saisie est enregistrée en permanence sur l'appareil (brouillon). |
+| **1. Saisie** | Le directeur ouvre la page d'accueil `index.html` (menu des rapports), choisit **Rapport général de rentrée élémentaire** et remplit les sections **A → Q**, **toutes dépliées dès l'ouverture**. Fonctionne **sans réseau** : la saisie est enregistrée en permanence sur l'appareil (brouillon). |
 | **2. Soumission** | Un clic sur **Soumettre** : les données partent vers Supabase, ou — si le réseau est absent — sont mises en **file d'attente** et envoyées automatiquement au prochain accès. **Anti-doublon** : si l'école a déjà déposé son rapport, un message demande de confirmer — *OK* remplace le rapport (mise à jour), *Annuler* abandonne **sans envoi ni PDF**. |
 | **3. PDF automatique** | Le PDF est construit **dans le navigateur** (html2canvas + jsPDF) puis téléchargé immédiatement. Aucun serveur n'est nécessaire pour le téléchargement. Ces deux bibliothèques (≈ 550 Ko) ne sont téléchargées qu'au 1er clic sur un bouton PDF, pas à l'ouverture de la page (gain important sur connexion lente, type 2G). |
 | **4. Suivi** | L'Inspection se connecte à `admin.html` pour voir les écoles ayant soumis et, pour chacune : **Voir / PDF**, **Modifier** (corrige le rapport puis régénère le PDF) ou **Supprimer**. |
@@ -42,11 +42,24 @@ Cinq types de rapports sont disponibles à ce jour (plus les types
 |---|---|
 | **1** | En-tête officiel (République du Sénégal, MEN, IA de Kaolack, IEF de KEUR MADIABEL) + **A** Identification + **B** Classes pédagogiques + **C** Classes physiques + **D** Directeur |
 | **2** | **E** Ouvrages annexes + **F** Activités péri/para scolaires + **F**/**G** Observations |
-| **3** | **H** Classes double-flux (6 niveaux) + **I** Classes multigrades (15 combinaisons) |
-| **4** | **J** Personnel enseignant (20 lignes numérotées) + suppléants + malades + récapitulation FR/AR |
-| **5** | **K** Effectifs + **L** Mobilier scolaire |
-| **6** | **M** Recensement des manuels |
-| **7** | **N** Autres manuels + **O** Matériel didactique + **P** Autres matériels + signature *Le Directeur* |
+| **3** | **H** Classes double-flux (6 niveaux, cellules prévues pour 3 chiffres) + **I** Classes multigrades (15 combinaisons) |
+| **4** | **J** Personnel enseignant (19 lignes numérotées) + suppléants + malades + récapitulation FR/AR/ANG |
+| **5** | **K** Effectifs + **L** Situation des handicapés + **M** Mobiliers scolaires |
+| **6** | **N** Recensement des manuels |
+| **7** | **O** Autres manuels + **P** Matériel didactique + **Q** Autres matériels + signature *Le Directeur* |
+
+Le tableau **J** suit le modèle officiel : **19 lignes**, note du Directeur
+(« cours qu'il tient ou préciser s'il est déchargé »), puis suppléants,
+malades et récapitulation **H / F / T** en **français, arabe et anglais**.
+Les colonnes **Sexe (M/F)** et **Fonction** sont saisies dans le formulaire
+et reprises dans l'export XLSX « Liste du personnel » — elles ne sont pas
+imprimées sur le PDF.
+
+La page **5** reprend le modèle : **K** effectifs (effectif, passants,
+redoublants, transferts entrants, transferts sortants, sans état civil),
+**L** situation des handicapés en **8 catégories** et **M** mobiliers
+scolaires. Les anciens rapports dont le handicap était global sont repris
+dans la catégorie « handicapés moteur ».
 
 Le nom de fichier généré est toujours :
 `Rapport_Rentree_NOM_ECOLE_2026-2027.pdf`
@@ -267,7 +280,7 @@ on choisit. Le filtrage est **insensible aux accents et à la casse**
 index.html              Page d'accueil : menu des rapports (succinct/général ×
                         préscolaire/élémentaire/moyen + 📝 évaluations)
                         + Espace Inspection (chaque carte possède ses liens 🔒 Espace / 📊 Analyse)
-general-elementaire.html  Formulaire du directeur (A → P) + soumission + PDF 7 pages
+general-elementaire.html  Formulaire du directeur (A → Q) + soumission + PDF 7 pages
 general-prescolaire.html  ★ Formulaire du « RAPPORT GÉNÉRAL DE RENTRÉE
                         PRÉSCOLAIRE » (A → M) + soumission + PDF 5 pages paysage
 general-moyen.html      ★ Formulaire du « RAPPORT GÉNÉRAL DE RENTRÉE —
@@ -309,7 +322,7 @@ assets/js/pdf.js        Génération du PDF A4 dans le navigateur (orientation
                         PAR PAGE : paysage par défaut, portrait sur demande ;
                         dimensions/marges surchargeables par page via
                         data-mm-* / data-marge-*, défauts inchangés)
-assets/js/champs.js     Définition déclarative du formulaire (sections A → P)
+assets/js/champs.js     Définition déclarative du formulaire (sections A → Q)
 assets/js/champs-succinct.js   ★ Définition du modèle succinct (sections + tableaux)
 assets/js/champs-evaluations.js  ★ Définition des évaluations (A/B, classes
                         CI → CM2, 3 matières × 3 statistiques, commentaires)
@@ -343,16 +356,16 @@ assets/js/analyse.js    Exploitation : agrégation, graphiques SVG maison, synth
                          — moteur partagé + registre RR_ANALYSE[type] des modules dédiés
 assets/js/analyse-succinct.js  ★ Module d'analyse du succinct préscolaire (KPI, graphiques,
                          taux, synthèse, titres) chargé à la demande après la session
-assets/js/xlsx-export.js Export Excel : classeur 8 feuilles depuis l'Espace Inspection
-assets/js/xlsx-modele.js En-têtes / fusions / largeurs des 6 feuilles du modèle officiel
+assets/js/xlsx-export.js Export Excel : classeur officiel 11 feuilles depuis l'Espace Inspection
+assets/js/xlsx-modele.js En-têtes / fusions / largeurs des 11 feuilles officielles
 assets/js/xlsx-succinct.js ★ Classeur du modèle officiel 3 feuilles (succinct préscolaire),
                          en-têtes copiés du modèle, chargé à la demande au clic
 assets/js/xlsx-general-prescolaire.js ★ Classeur du général préscolaire :
                          9 feuilles officielles, chargé à la demande au clic
 assets/js/xlsx-modele-general-prescolaire.js ★ En-têtes / fusions / largeurs
                          des 9 feuilles du modèle général préscolaire
-assets/vendor/          supabase-js, html2canvas, jsPDF, SheetJS (embarqués, hors-ligne ;
-                        jsPDF + html2canvas et SheetJS sont chargés à la demande, au clic)
+assets/vendor/          supabase-js, html2canvas, jsPDF, SheetJS et xlsx-js-style
+                        (embarqués, hors-ligne ; PDF et XLSX chargés au clic)
 assets/logo_men.png     ★ Logo officiel du MEN (en-tête haut droit du rapport)
 assets/drapeau.png      ★ Drapeau du Sénégal (en-tête haut gauche du rapport)
 assets/logo_evaluations.jpeg  ★ Logo officiel du rapport des évaluations
@@ -485,7 +498,7 @@ python -m http.server 8099
 ## 4. Utilisation quotidienne
 
 **Directeur** : ouvrir le lien → choisir son école dans la **liste
-déroulante** (tapez pour filtrer) → remplir A → P → **Soumettre et
+déroulante** (tapez pour filtrer) → remplir A → Q → **Soumettre et
 télécharger le PDF officiel** → remettre le fichier à l'Inspecteur (ou
 l'envoyer par WhatsApp dès que le réseau le permet).
 
@@ -533,7 +546,7 @@ admin.html?type=evaluations             analyse.html?type=evaluations
   `general-elementaire` (7 pages), `succinct-prescolaire` (2 pages),
   `general-prescolaire` (5 pages), `general-moyen` (14 pages mixtes)
   **et `evaluations`** (2 pages portrait) ;
-  **⬇ Export XLSX** est actif pour `general-elementaire` (8 feuilles),
+  **⬇ Export XLSX** est actif pour `general-elementaire` (11 feuilles),
   `succinct-prescolaire` (modèle 3 feuilles) et `general-prescolaire`
   (9 feuilles officielles), modules chargés à la demande.
   La page **📊 Analyse** est active pour `general-elementaire` et
@@ -548,22 +561,26 @@ admin.html?type=evaluations             analyse.html?type=evaluations
 **Export Excel** : le bouton **⬇ Export XLSX** (barre d'outils) télécharge
 le classeur du type, chargé à la demande :
 
-- **`general-elementaire`** → `Rapport_Rentree_2026-2027.xlsx`, un
-  classeur de **8 feuilles** (1. Identification · 2. Effectifs et cours ·
-  puis les 6 feuilles du modèle officiel « Structures et effectifs
-  élémentaires » : Type de classe, Personnel enseignant, Liste du
-  personnel, Ouvrages annexes, Mobilier et équipements, Manuels et
-  matériel didactique) avec tous les rapports soumis, triés par commune
-  puis école, sous-totaux « Total COM. … » + TOTAL GÉNÉRAL, nombres
-  somables et dates en jj/mm/aaaa. La feuille *Effectifs et cours* suit
-  le modèle officiel : en-têtes fusionnés (N°, Etablissement, CI → CM2
-  avec Nombre / EFFECTIFS / REDOUBLANTS / HANDICAPÉS / SANS ÉTAT CIVIL)
-  puis **TOTAL ÉTABLISSEMENT**. La feuille *Type de classe* reprend les
-  compteurs et effectifs H/I : **15 combinaisons multigrades**, **6 niveaux
-  double-flux**, effectifs **GP1/GP2 en G/F/T** et leurs totaux ;
-  « Nombre de classes » = classes simples + CMG + CDF. Les colonnes
-  propres aux classes simples restent vides (non collectées séparément) ;
-  les anciens rapports sans H/I exportent 0 dans ces colonnes ;
+- **`general-elementaire`** → `Rapport_Rentree_2026-2027.xlsx`, le
+  **modèle officiel 11 feuilles** : `COURS ET EFFECTIFS`,
+  `SITUATION HANDICAPE`, `ELEVES SANS EXTRAIT`, `TYPE DE CLASSE`,
+  `PERSONNELS ENSEIGNANT`, `LISTE PERSONNELS`,
+  `LISTE PERSONNELS MALADE`, `LISTE PERSONNELS SUPPLEANTS`,
+  `OUVRAGES ET ACTIVITES ANNEXES`, `MOBILIERS ET EQUIPEMENTS`,
+  `MANUELS ET MATERIELS DIDACTIQUE`. Les en-têtes, fusions, largeurs,
+  **police**, **alignements** et **bordures** reprennent le fichier
+  officiel `ELEMENTAIRES RG.xlsx` (Times New Roman pour les feuilles de
+  synthèse, Calibri pour les listes nominatives).
+  Les feuilles « une ligne par école » sont triées par commune puis
+  école, avec sous-totaux « Total Commune … » + `TOTAL IEF`, nombres
+  somables et dates en jj/mm/aaaa. Les 3 feuilles de listes nominatives
+  (enseignants, malades, suppléants) contiennent une ligne par personne.
+  La feuille *Type de classe* reprend les compteurs et effectifs H/I :
+  **15 combinaisons multigrades**, **6 niveaux double-flux**, effectifs
+  **GP1/GP2 en G/F/T** et leurs totaux ; « Nombre de classes » = classes
+  simples + CMG + CDF. Les colonnes propres aux classes simples restent
+  vides (non collectées séparément) ; les anciens rapports sans H/I
+  exportent 0 dans ces colonnes ;
 - **`general-prescolaire`** → `Rapport_General_Prescolaire_2026-2027.xlsx`,
   le **modèle officiel 9 feuilles** : `COURS ET EFFECTIFS`,
   `SITUATION HANDICAPE`, `SITUATION ELEVE SANS ETAT CIVIL`,

@@ -1,6 +1,6 @@
 /* =========================================================================
    champs.js — Définition déclarative du formulaire officiel
-   Sections A → P du « RAPPORT GÉNÉRAL DE RENTRÉE ÉLÉMENTAIRE ».
+   Sections A → Q du « RAPPORT GÉNÉRAL DE RENTRÉE ÉLÉMENTAIRE ».
    Les noms de champs (n) correspondent à l'objet brut enregistré dans la
    colonne `donnees`, ce que buildContext() attend pour produire le PDF.
    ========================================================================= */
@@ -25,6 +25,13 @@
                     ["interimaire", "INTÉRIMAIRE"]];
   var DISCIPLINE = [["", "—"], ["francais", "FRANÇAIS"], ["arabe", "ARABE"],
                     ["anglais", "ANGLAIS"]];
+  var SEXE = [["", "—"], ["m", "M"], ["f", "F"]];
+  var FONCTION = [["", "—"], ["directeur", "DIRECTEUR"],
+                  ["directrice", "DIRECTRICE"], ["adjoint", "ADJOINT"],
+                  ["adjointe", "ADJOINTE"], ["enseignant", "ENSEIGNANT"],
+                  ["enseignante", "ENSEIGNANTE"],
+                  ["maitre_contractuel", "MAÎTRE CONTRACTUEL"],
+                  ["maitresse_contractuelle", "MAÎTRESSE CONTRACTUELLE"]];
   var PROVENANCE = [["", "—"], ["etat", "ÉTAT"], ["cge", "CGE"],
                     ["caritas", "CARITAS"], ["plan_international", "PLAN INTERNATIONAL"],
                     ["relit", "RELIT"], ["pame", "PAME"],
@@ -70,8 +77,8 @@
         { n: "nb_cdf", l: "Nombre de CDF", t: "num" },
         { n: "cours_jumeles_cmg", l: "Cours jumelés — CMG (multi-grades)", t: "text",
           large: true, aide: "Ex. CI/CP en CMG — laisser vide = NÉANT" },
-        { n: "cours_jumeles_cdf", l: "Cours jumelés — CDF (double flux)", t: "text",
-          large: true, aide: "Ex. CE1/CE2 en CDF — laisser vide = NÉANT" }
+        { n: "cours_jumeles_cdf", l: "Classes double flux", t: "text",
+          large: true, aide: "Ex. CE1/CE2 en classes double flux — laisser vide = NÉANT" }
       ]
     },
     {
@@ -200,29 +207,31 @@
      J — PERSONNEL ENSEIGNANT (3 tableaux répétables)
      ----------------------------------------------------------------------- */
   var COLONNES_PERSONNEL = [
-    { n: "prenom", l: "Prénom", t: "text", maj: "upper", w: "11%" },
-    { n: "nom", l: "Nom", t: "text", maj: "upper", w: "11%" },
-    { n: "grade", l: "Grade", t: "text", w: "7%" },
-    { n: "matricule", l: "Matricule", t: "text", w: "10%" },
-    { n: "discipline", l: "Discipline", t: "select", opts: DISCIPLINE, w: "9%" },
-    { n: "diplome_acad", l: "Dipl. acad.", t: "text", w: "8%" },
-    { n: "diplome_prof", l: "Dipl. prof.", t: "text", w: "8%" },
-    { n: "date_entree", l: "Date entrée ens.", t: "date", w: "10%" },
-    { n: "date_affectation", l: "Date affectation", t: "date", w: "10%" },
-    { n: "cours_tenu", l: "Cours tenu", t: "text", w: "9%" },
+    { n: "prenom", l: "Prénom", t: "text", maj: "upper", w: "9%" },
+    { n: "nom", l: "Nom", t: "text", maj: "upper", w: "9%" },
+    { n: "sexe", l: "Sexe M/F", t: "select", opts: SEXE, w: "5%" },
+    { n: "fonction", l: "Fonction", t: "select", opts: FONCTION, w: "10%" },
+    { n: "grade", l: "Grade", t: "text", w: "6%" },
+    { n: "matricule", l: "Matricule", t: "text", w: "8%" },
+    { n: "discipline", l: "Discipline", t: "select", opts: DISCIPLINE, w: "8%" },
+    { n: "diplome_acad", l: "Dipl. acad.", t: "text", w: "6%" },
+    { n: "diplome_prof", l: "Dipl. prof.", t: "text", w: "6%" },
+    { n: "date_entree", l: "Date d'entrée enseignement", t: "date", w: "8%" },
+    { n: "date_affectation", l: "Date affectation à l'école", t: "date", w: "8%" },
+    { n: "cours_tenu", l: "Cours tenu", t: "text", w: "7%" },
     { n: "contact", l: "Contact", t: "text", tel: true, w: "10%" }
   ];
 
   var PERSONNEL = [
     { cle: "enseignant", titre: "ENSEIGNANTS", colonnes: COLONNES_PERSONNEL,
-      min: 20, fixe: true },
+      min: 19, fixe: true },
     { cle: "suppleant", titre: "SUPPLÉANTS", colonnes: COLONNES_PERSONNEL,
       min: 3, fixe: true },
     { cle: "malade", titre: "MALADES / CONGÉS DE MATERNITÉ", colonnes: COLONNES_PERSONNEL,
       min: 3, fixe: true }
   ];
 
-  /* --- Récapitulation FR / AR (section J) --- */
+  /* --- Récapitulation FR / AR / ANG (section J) --- */
   var RECAP = {
     groupes: [
       { cle: "recap_francais", titre: "FRANÇAIS", cles: [
@@ -237,33 +246,73 @@
         ["arabe_inst_adj_f", "Inst. adjoints F"], ["arabe_inst_adj_t", "Total"],
         ["arabe_mc_h", "Maîtres contr. H"], ["arabe_mc_f", "Maîtres contr. F"],
         ["arabe_mc_t", "Total"]
+      ]},
+      { cle: "recap_anglais", titre: "ANGLAIS", cles: [
+        ["anglais_inst_h", "Instituteurs H"], ["anglais_inst_f", "Instituteurs F"],
+        ["anglais_inst_t", "Total"], ["anglais_inst_adj_h", "Inst. adjoints H"],
+        ["anglais_inst_adj_f", "Inst. adjoints F"], ["anglais_inst_adj_t", "Total"],
+        ["anglais_mc_h", "Maîtres contr. H"], ["anglais_mc_f", "Maîtres contr. F"],
+        ["anglais_mc_t", "Total"]
       ]}
     ]
   };
 
   /* -----------------------------------------------------------------------
      K — EFFECTIFS (6 lignes fixes : CI → CM2)
+     L — SITUATION DES HANDICAPÉS (8 catégories, 6 niveaux)
      ----------------------------------------------------------------------- */
+  var COURS_ELEMENTAIRE = [
+    ["eff_ci", "CI"], ["eff_cp", "CP"], ["eff_ce1", "CE1"],
+    ["eff_ce2", "CE2"], ["eff_cm1", "CM1"], ["eff_cm2", "CM2"]
+  ];
+
+  /** Colonnes G / F / T pour chaque groupe du modèle (calcul T = G + F). */
+  function colonnesGFT(groupes) {
+    var out = [];
+    groupes.forEach(function (g) {
+      out.push({ n: g[0] + "_g", l: "G", t: "num", calc: g[0] });
+      out.push({ n: g[0] + "_f", l: "F", t: "num", calc: g[0] });
+      out.push({ n: g[0] + "_t", l: "T", t: "num", auto: true });
+    });
+    return out;
+  }
+
+  var GROUPES_EFF = [
+    ["eff", "EFFECTIF", "eff"],
+    ["pass", "PASSANTS", "pass"],
+    ["red", "REDOUBLANTS", "red"],
+    ["te", "TRANSFERTS ENTRANTS", "te"],
+    ["ts", "TRANSFERTS SORTANTS", "ts"],
+    ["sans_etat", "Nbre d'élèves qui n'ont pas de pièces d'état civil", "etat"]
+  ];
+
   var EFFECTIFS = {
-    groupes: [
-      ["eff_ci", "CI"], ["eff_cp", "CP"], ["eff_ce1", "CE1"],
-      ["eff_ce2", "CE2"], ["eff_cm1", "CM1"], ["eff_cm2", "CM2"]
-    ],
-    colonnes: [
-      { n: "nb_classes", l: "Nbr classe", t: "num" },
-      { n: "eff_g", l: "Effectif G", t: "num", calc: "eff" },
-      { n: "eff_f", l: "Effectif F", t: "num", calc: "eff" },
-      { n: "eff_t", l: "Effectif T", t: "num", auto: true },
-      { n: "red_g", l: "Redoublants G", t: "num", calc: "red" },
-      { n: "red_f", l: "Redoublants F", t: "num", calc: "red" },
-      { n: "red_t", l: "Redoublants T", t: "num", auto: true },
-      { n: "hand_g", l: "Handicapés G", t: "num", calc: "hand" },
-      { n: "hand_f", l: "Handicapés F", t: "num", calc: "hand" },
-      { n: "hand_t", l: "Handicapés T", t: "num", auto: true },
-      { n: "sans_etat_g", l: "Sans état civil G", t: "num", calc: "etat" },
-      { n: "sans_etat_f", l: "Sans état civil F", t: "num", calc: "etat" },
-      { n: "sans_etat_t", l: "Sans état civil T", t: "num", auto: true }
-    ]
+    lettre: "K", titre: "SITUATION DES EFFECTIFS",
+    aide: "T = G + F par groupe ; la ligne TOTAL additionne les six cours.",
+    lignes: COURS_ELEMENTAIRE,
+    nb_classes: true,
+    groupes: GROUPES_EFF,
+    colonnes: colonnesGFT(GROUPES_EFF)
+  };
+
+  var CATEGORIES_HANDICAPES = [
+    ["mot", "HANDICAPÉS MOTEUR", "hand"],
+    ["nv", "ÉLÈVES NON-VOYANTS", "hand"],
+    ["mv", "ÉLÈVES MALVOYANTS", "hand"],
+    ["sd", "ÉLÈVES SOURDS", "hand"],
+    ["me", "ÉLÈVES MALENTENDANTS", "hand"],
+    ["di", "DÉFICIENTS INTELLECTUELS", "hand"],
+    ["aut", "ÉLÈVES AUTISTES", "hand"],
+    ["poly", "ÉLÈVES POLYHANDICAPÉS", "hand"]
+  ];
+
+  var HANDICAPES = {
+    lettre: "L", titre: "SITUATION DES HANDICAPÉS",
+    aide: "8 catégories ; T = G + F par catégorie, la ligne TOTAL " +
+          "additionne les six cours.",
+    lignes: COURS_ELEMENTAIRE,
+    categories: CATEGORIES_HANDICAPES,
+    colonnes: colonnesGFT(CATEGORIES_HANDICAPES)
   };
 
   /* -----------------------------------------------------------------------
@@ -318,9 +367,10 @@
   };
 
   /* -----------------------------------------------------------------------
-     L — MOBILIER SCOLAIRE (11 lignes fixes)
+     M — MOBILIERS SCOLAIRES (11 lignes fixes)
      ----------------------------------------------------------------------- */
   var MOBILIER_FORM = {
+    lettre: "M", titre: "MOBILIERS SCOLAIRES",
     lignes: [
       ["mob_tables_bancs", "Tables bancs"],
       ["mob_tables_bureaux", "Tables bureaux Maîtres"],
@@ -338,14 +388,14 @@
       { n: "bon", l: "Bon", t: "num" },
       { n: "a_reparer", l: "À réparer", t: "num" },
       { n: "total", l: "Total", t: "num", auto: true },
-      { n: "defecat", l: "Défécit", t: "num" }
+      { n: "defecat", l: "Déficit", t: "num" }
     ]
   };
 
   /* -----------------------------------------------------------------------
-     M, N, O, P — LISTES DE MANUELS / MATÉRIEL
-     M et O : titres fixes du modèle officiel (pas de bouton d'ajout).
-     N : 7 lignes libres — P : 4 lignes libres.
+     N, O, P, Q — LISTES DE MANUELS / MATÉRIEL
+     N et P : titres fixes du modèle officiel (pas de bouton d'ajout).
+     O : 7 lignes libres — Q : 4 lignes libres.
      ----------------------------------------------------------------------- */
   var TITRES_MANUELS = [
     "Langue et communication CI", "Guide L C CI", "Mathematiques CI",
@@ -371,17 +421,17 @@
   ];
 
   var LISTES = [
-    { lettre: "M", cle: "manuels", titre: "RECENSESEMENT DES MANUELS",
+    { lettre: "N", cle: "manuels", titre: "RECENSESEMENT DES MANUELS",
       colonne_titre: "Titre", min: TITRES_MANUELS.length, fixe: true,
       valeurs: TITRES_MANUELS, soustitre: "Titres officiels du modèle" },
-    { lettre: "N", cle: "autre_manuel", titre: "AUTRES MANUELS DISPONIBLES A L'ÉCOLE",
+    { lettre: "O", cle: "autre_manuel", titre: "AUTRES MANUELS DISPONIBLES A L'ÉCOLE",
       colonne_titre: "Titre", min: 7, fixe: true,
       soustitre: "7 lignes — titre libre (donnés, prêtés…)" },
-    { lettre: "O", cle: "materiel", titre: "RECENSESEMENT DU MATÉRIEL DIDACTIQUE",
+    { lettre: "P", cle: "materiel", titre: "RECENSESEMENT DU MATÉRIEL DIDACTIQUE",
       colonne_titre: "Désignation", min: DESIGNATIONS_MATERIEL.length,
       cle_titre: "designation", fixe: true, valeurs: DESIGNATIONS_MATERIEL,
       soustitre: "Désignations officielles du modèle" },
-    { lettre: "P", cle: "autre_materiel", titre: "AUTRES MATÉRIEL DISPONIBLE A L'ÉCOLE",
+    { lettre: "Q", cle: "autre_materiel", titre: "AUTRES MATÉRIEL DISPONIBLE A L'ÉCOLE",
       colonne_titre: "Désignation", min: 4, cle_titre: "designation", fixe: true,
       soustitre: "4 lignes — désignation libre" }
   ];
@@ -396,7 +446,7 @@
 
   /* -----------------------------------------------------------------------
      COMPLÉMENT DES LIGNES FIXES (aperçu / rapports déjà enregistrés)
-     Les titres M et désignations O vivent dans le DOM du formulaire sous
+     Les titres N et désignations P vivent dans le DOM du formulaire sous
      forme de champs readonly : un rapport enregistré AVANT cette correction
      partait sans libellé (brouillon ou Supabase), d'où des pages 6 et 7
      sans titres. On injecte ici le libellé officiel manquant — et on crée
@@ -405,7 +455,7 @@
   function completerTitresFixes(raw) {
     if (!raw || typeof raw !== "object") { return raw; }
     LISTES.forEach(function (def) {
-      if (!def.valeurs) { return; }          /* N et P : lignes libres */
+      if (!def.valeurs) { return; }          /* O et Q : lignes libres */
       var cleTitre = def.cle_titre || "titre";
       var lignes = Array.isArray(raw[def.cle]) ? raw[def.cle] : [];
       for (var i = 0; i < def.valeurs.length; i++) {
@@ -426,6 +476,7 @@
     PERSONNEL: PERSONNEL,
     RECAP: RECAP,
     EFFECTIFS: EFFECTIFS,
+    HANDICAPES: HANDICAPES,
     DOUBLE_FLUX: DOUBLE_FLUX,
     MULTIGRADES: MULTIGRADES,
     MOBILIER: MOBILIER_FORM,
@@ -437,7 +488,8 @@
     OPTIONS: {
       OUI_NON: OUI_NON, STATUT: STATUT, LANGUE: LANGUE, ETAT: ETAT,
       ELECTRICITE: ELECTRICITE, STATUT_DIR: STATUT_DIR,
-      DISCIPLINE: DISCIPLINE, PROVENANCE: PROVENANCE, TYPE_CLASSE: TYPE_CLASSE
+      DISCIPLINE: DISCIPLINE, PROVENANCE: PROVENANCE, TYPE_CLASSE: TYPE_CLASSE,
+      SEXE: SEXE, FONCTION: FONCTION
     }
   };
 

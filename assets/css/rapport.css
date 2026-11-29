@@ -122,6 +122,26 @@ table.grid tr.totale td { font-weight: bold; }
 }
 .pres-p4 table.p4-mob th { font-size: 7.9pt; }
 
+/* ---------- PAGE 5 ÉLÉMENTAIRE : K + L + M ---------- */
+.elem-p5 h2.section { margin: 4pt 0 2pt; font-size: 10pt; }
+.elem-p5 h2.section:first-child { margin-top: 0; }
+.elem-p5 table.grid { margin-bottom: 2pt; }
+.elem-p5 table.p5-eff th, .elem-p5 table.p5-eff td {
+  padding: 1.1pt 2pt; font-size: 7.3pt; line-height: 1.12;
+}
+.elem-p5 table.p5-eff th { font-size: 6.8pt; }
+.elem-p5 table.p5-eff th.cat { font-size: 7pt; }
+.elem-p5 table.p5-hand th, .elem-p5 table.p5-hand td {
+  padding: 0.8pt 1pt; font-size: 6.8pt; line-height: 1.1;
+}
+.elem-p5 table.p5-hand th { font-size: 6.1pt; }
+.elem-p5 table.p5-hand th.cat { font-size: 6.3pt; }
+.elem-p5 table.p5-mob th, .elem-p5 table.p5-mob td {
+  padding: 1.1pt 4pt; font-size: 8pt;
+}
+.elem-p5 table.p5-mob th { font-size: 7.6pt; }
+.elem-p5 th.sep, .elem-p5 td.sep { border-right: 1.2pt solid #000; }
+
 /* ---------- PAGE 3 ÉLÉMENTAIRE : H DOUBLE-FLUX + I MULTIGRADES ---------- */
 .p3-stats h2.p3-titre {
   text-align: center;
@@ -160,11 +180,15 @@ table.grid.compact th, table.grid.compact td {
 }
 table.grid.compact th { font-size: 7.9pt; }
 
-/* Ultra-compact : personnel 20 lignes numérotées + récapitulation */
+/* Ultra-compact : personnel 19 lignes numérotées + récapitulation */
 table.grid.ultracompact th, table.grid.ultracompact td {
   padding: 0.5pt 3pt; font-size: 7.4pt;
 }
 table.grid.ultracompact th { font-size: 7.3pt; }
+/* Récapitulation J : 27 colonnes FR / AR / ANG — en-têtes resserrés */
+table.grid.ultracompact.recap-pers th,
+table.grid.ultracompact.recap-pers td { padding: 0.5pt 1.2pt; }
+table.grid.ultracompact.recap-pers th.cat { font-size: 7.1pt; }
 
 /* ---------- SAISIE CLÉ / VALEUR ---------- */
 table.kv { width: 100%; border-collapse: collapse; margin-bottom: 3pt; }

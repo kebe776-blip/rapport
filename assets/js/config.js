@@ -44,7 +44,7 @@ window.RR_CONFIG = {
       xlsx_js : JS du classeur du modèle officiel du type (une URL ou un
                tableau d'URL chargées dans l'ordre), chargé à la demande
                par l'Espace Inspection au clic sur « Export XLSX »
-               ("" = classeur élémentaire 8 feuilles)
+               ("" = classeur élémentaire officiel 11 feuilles)
      La page active choisit son type avec ?type=<id> (défaut : le 1er). */
   TYPES: [
     { id: "succinct-prescolaire",  nom: "Rapport succinct de rentrée préscolaire",
