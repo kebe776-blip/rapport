@@ -179,8 +179,8 @@
         } else if (kind === "list") {
           style = styleDonnee({
             list: true,
-            school: c === 1,
-            center: [0, 4, 5, 7, 11, 12, 13, 14].indexOf(c) !== -1,
+            school: c === 3,
+            center: [0, 1, 2, 6, 7, 9, 13, 14, 15, 16].indexOf(c) !== -1,
             bold: total
           });
         } else if (c === yearCol) {
@@ -616,6 +616,8 @@
   function lignePersonne(x, p, n, fonctionDefaut) {
     return [
       n,
+      (x.a.commune && x.a.commune !== "—") ? x.a.commune : "",
+      (x.a.codec && x.a.codec !== "—") ? x.a.codec : "",
       x.meta.ecole,
       p.prenom,
       p.nom,

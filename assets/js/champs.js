@@ -11,11 +11,12 @@
 
   /* --- Listes déroulantes réutilisables (valeurs = clés brutes) --- */
   var OUI_NON = [["", "—"], ["oui", "OUI"], ["non", "NON"]];
-  var STATUT = [["", "—"], ["public", "PUBLIC"], ["prive", "PRIVÉ"]];
+  var STATUT = [["", "—"], ["public", "PUBLIC"], ["prive", "PRIVÉ"],
+                ["communautaire", "COMMUNAUTAIRE"]];
   var LANGUE = [["", "—"], ["wolof", "WOLOF"], ["pulaar", "PULAAR"],
                 ["serere", "SERÈRE"], ["diola", "DIOLA"], ["mandinka", "MANDINKA"],
                 ["soninke", "SONINKÉ"], ["manjak", "MANJAK"], ["balant", "BALANT"],
-                ["noon", "NOON"], ["koulack", "KOULACK"], ["autre", "AUTRE"]];
+                ["autre", "AUTRE"]];
   var ETAT = [["", "—"], ["bon", "BON"], ["acceptable", "ACCEPTABLE"],
               ["mauvais", "MAUVAIS"], ["neant", "NÉANT"]];
   var ELECTRICITE = [["", "—"], ["senelec", "SENELEC"], ["solaire", "SOLAIRE"],

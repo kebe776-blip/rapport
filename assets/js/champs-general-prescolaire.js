@@ -20,7 +20,8 @@
 
   /* --- Listes déroulantes (valeurs = clés brutes) --- */
   var OUI_NON = [["", "—"], ["oui", "OUI"], ["non", "NON"]];
-  var STATUT = [["", "—"], ["public", "PUBLIC"], ["prive", "PRIVÉ"]];
+  var STATUT = [["", "—"], ["public", "PUBLIC"], ["prive", "PRIVÉ"],
+                ["communautaire", "COMMUNAUTAIRE"]];
   var ETAT = [["", "—"], ["bon", "BON"], ["acceptable", "ACCEPTABLE"],
               ["mauvais", "MAUVAIS"], ["neant", "NÉANT"]];
   var STATUT_DIR = [["", "—"], ["titulaire", "TITULAIRE"],

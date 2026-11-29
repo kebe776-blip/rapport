@@ -574,7 +574,8 @@ le classeur du type, chargé à la demande :
   Les feuilles « une ligne par école » sont triées par commune puis
   école, avec sous-totaux « Total Commune … » + `TOTAL IEF`, nombres
   somables et dates en jj/mm/aaaa. Les 3 feuilles de listes nominatives
-  (enseignants, malades, suppléants) contiennent une ligne par personne.
+  (enseignants, malades, suppléants) contiennent une ligne par personne,
+  avec les colonnes **COMMUNE** et **CODEC** juste après le N°.
   La feuille *Type de classe* reprend les compteurs et effectifs H/I :
   **15 combinaisons multigrades**, **6 niveaux double-flux**, effectifs
   **GP1/GP2 en G/F/T** et leurs totaux ; « Nombre de classes » = classes
