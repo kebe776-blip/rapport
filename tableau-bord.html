@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord global — Rapport de rentrée</title>
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/analyse.css">
+<link rel="stylesheet" href="assets/css/tableau-bord.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>TABLEAU DE BORD GLOBAL</h1>
+    <div class="sous" id="tb-sous">Préscolaire · Élémentaire · Moyen & Secondaire — 2026/2027</div>
+  </div>
+  <div class="spacer"></div>
+  <a class="lien" href="admin.html">← Espace Inspection</a>
+  <a class="lien" href="index.html">Accueil</a>
+</div>
+
+<div class="conteneur">
+
+  <div id="tb-msg" class="bandeau info">Chargement du tableau de bord…</div>
+
+  <div id="tb-zone" style="display:none;">
+
+    <div class="tb-onglets" id="tb-onglets" role="tablist"></div>
+
+    <div class="carte">
+      <div class="filtres">
+        <div class="champ">
+          <label for="tb-commune">Commune</label>
+          <select id="tb-commune"></select>
+        </div>
+        <div class="champ">
+          <label for="tb-codec">CODEC</label>
+          <select id="tb-codec"></select>
+        </div>
+        <div class="champ">
+          <label for="tb-ecole">Établissement</label>
+          <select id="tb-ecole"></select>
+        </div>
+        <div class="champ">
+          <label for="tb-statut">Statut</label>
+          <select id="tb-statut"></select>
+        </div>
+        <div class="champ">
+          <label for="tb-sexe">Sexe</label>
+          <select id="tb-sexe">
+            <option value="tous">Garçons et Filles</option>
+            <option value="g">Garçons seulement</option>
+            <option value="f">Filles seulement</option>
+          </select>
+        </div>
+      </div>
+      <div class="filtres-pied">
+        <span id="tb-filtre-etat" class="petit"></span>
+        <span class="spacer"></span>
+        <button class="btn gris petit" id="tb-reset">↻ Réinitialiser</button>
+        <button class="btn vert petit" id="tb-xlsx">⬇ Export XLSX global</button>
+      </div>
+      <div class="petit mt" id="tb-note-sexe">
+        Le filtre <b>Sexe</b> s’applique aux effectifs, au personnel et aux
+        handicapés. La part de filles reste calculée sur l’ensemble des élèves.
+      </div>
+      <div id="tb-msg-data" class="bandeau warn mt" style="display:none;"></div>
+    </div>
+
+    <div class="stats" id="tb-stats"></div>
+
+    <div class="deux-colonnes">
+      <div class="carte">
+        <h2 id="tb-chart1-titre">Effectifs par cycle</h2>
+        <div id="tb-chart1" class="graphique"></div>
+      </div>
+      <div class="carte">
+        <h2 id="tb-chart2-titre">Répartition</h2>
+        <div id="tb-chart2" class="graphique"></div>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>Synthèse <span class="petit" id="tb-table-nb"></span></h2>
+      <div class="table-defilement">
+        <table class="tableau" id="tb-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="petit mt" id="tb-table-note">
+        Les données proviennent des rapports déposés. Un même établissement
+        mixte (moyen + secondaire) n’est compté qu’une fois dans le nombre
+        global d’établissements.
+      </div>
+    </div>
+
+  </div><!-- /zone -->
+</div><!-- /conteneur -->
+
+<div class="progression" id="tb-progression">
+  <span id="tb-prog-texte">Chargement…</span>
+  <div class="barre-interne"><div id="tb-prog-barre"></div></div>
+</div>
+
+<script src="assets/vendor/supabase.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/ecoles.js"></script>
+<script src="assets/js/lib.js"></script>
+<script src="assets/js/db.js"></script>
+<script src="assets/js/tableau-bord.js"></script>
+</body>
+</html>

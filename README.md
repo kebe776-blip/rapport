@@ -32,6 +32,7 @@ Cinq types de rapports sont disponibles à ce jour (plus les types
 | **3. PDF automatique** | Le PDF est construit **dans le navigateur** (html2canvas + jsPDF) puis téléchargé immédiatement. Aucun serveur n'est nécessaire pour le téléchargement. Ces deux bibliothèques (≈ 550 Ko) ne sont téléchargées qu'au 1er clic sur un bouton PDF, pas à l'ouverture de la page (gain important sur connexion lente, type 2G). |
 | **4. Suivi** | L'Inspection se connecte à `admin.html` pour voir les écoles ayant soumis et, pour chacune : **Voir / PDF**, **Modifier** (corrige le rapport puis régénère le PDF) ou **Supprimer**. |
 | **5. Analyse** | Après connexion à l'Espace Inspection, le bouton **📊 Analyse** ouvre `analyse.html` : exploitation par **école / CODEC / commune / sexe** (KPI, graphiques SVG, taux par école, synthèse) et export **XLSX**. |
+| **6. Tableau de bord global** | Après connexion, le lien **📈 Tableau de bord global** ouvre `tableau-bord.html` : synthèse des **rapports généraux préscolaire, élémentaire et moyen & secondaire**, avec onglets par cycle, filtres et export **XLSX** global. |
 
 ### Mise en page du PDF (conforme au modèle)
 
@@ -298,6 +299,8 @@ admin.html              Espace Inspection (connexion Supabase, liste, PDF, expor
                         — partagé entre les 7 types : admin.html?type=<id>
 analyse.html            Exploitation des données (filtres, KPI, graphiques, synthèse, export XLSX)
                         — partagée entre les 7 types : analyse.html?type=<id>
+tableau-bord.html       Tableau de bord global préscolaire + élémentaire + moyen & secondaire
+                        (5 onglets, filtres communs, synthèse et export XLSX)
 
 assets/css/rapport.css  Mise en page officielle du rapport (partagée écran/PDF)
                         + styles du succinct (page 2 portrait, aperçu mixte)
@@ -305,6 +308,7 @@ assets/css/rapport.css  Mise en page officielle du rapport (partagée écran/PDF
                         + styles du général moyen (14 pages A4, portraits/paysages)
 assets/css/app.css      Styles de l'interface et du formulaire
 assets/css/analyse.css  Styles de la page d'analyse (filtres, graphiques, mini-barres)
+assets/css/tableau-bord.css  Styles du tableau de bord global (onglets, KPI, tableau)
 assets/js/config.js     ★ CONFIGURATION (URL Supabase, clé, année scolaire, TYPES
                         avec capacités pdf/xlsx/analyse/pages/ecoles/form/modif/modele)
 assets/js/lib.js        Construction du contexte du rapport (portage de build_context)
@@ -354,6 +358,8 @@ assets/js/form-evaluations.js  ★ Moteur DÉDIÉ des évaluations : rendu A →
 assets/js/db.js         Accès Supabase + file d'attente hors-ligne + listes
 assets/js/analyse.js    Exploitation : agrégation, graphiques SVG maison, synthèse, export XLSX
                          — moteur partagé + registre RR_ANALYSE[type] des modules dédiés
+assets/js/tableau-bord.js  Tableau de bord global : adaptateurs préscolaire / élémentaire /
+                         moyen-secondaire, filtres, KPI, graphiques, synthèse et XLSX 5 feuilles
 assets/js/analyse-succinct.js  ★ Module d'analyse du succinct préscolaire (KPI, graphiques,
                          taux, synthèse, titres) chargé à la demande après la session
 assets/js/xlsx-export.js Export Excel : classeur officiel 11 feuilles depuis l'Espace Inspection
@@ -679,7 +685,41 @@ strictement inchangé.
 Poids au chargement : **≈ 312 Ko** (dont 215 Ko de supabase-js) — les
 autres pages ne changent pas.
 
-### Les 4 cartes du tableau de bord
+### Tableau de bord global — préscolaire + élémentaire + moyen & secondaire
+
+`tableau-bord.html` est une page **distincte** de `analyse.html` : elle ne
+remplace aucune Analyse par type. Elle est réservée à la session de
+l'Espace Inspection (même garde-fou : aucune donnée lue sans connexion) et
+ne nécessite **aucune migration Supabase**.
+
+**Sources** : `general-prescolaire` (rapport général uniquement, le
+succinct est exclu), `general-elementaire` et `general-moyen`. Seuls les
+rapports de l'année `CFG.ANNEE` sont agrégés. Un rapport
+moyen peut contenir le collège et le lycée : l'établissement est compté une
+seule fois dans la vue globale, mais ses effectifs se répartissent entre les
+onglets **Moyen / Collège** (6e → 3e) et **Secondaire / Lycée** (2nde →
+Terminale). Le personnel, commun à l'établissement, n'est compté qu'une fois
+dans la vue globale.
+
+**Onglets** : Vue globale · Préscolaire · Élémentaire · Moyen / Collège ·
+Secondaire / Lycée. La vue globale n'additionne que les indicateurs
+comparables (établissements, élèves G/F, enseignants, handicapés) ; les
+sections, classes, séries et examens restent dans leur cycle.
+
+**Filtres** : commune, CODEC (masqué si le type n'en a pas), établissement,
+statut et sexe. Ils s'appliquent aux KPI, aux graphiques d'effectifs, de
+personnel et d'examens, au tableau et à l'export ; la **couverture** reste
+calculée sur l'ensemble des rapports. Elle indique les établissements
+reconnus dans la liste officielle par rapport aux établissements attendus
+(`RR_ECOLES`, `RR_ECOLES_PRESCOLAIRE`, `RR_ECOLES_MOYEN`, listes pouvant être
+actualisées depuis Supabase).
+
+**Export XLSX** : `Tableau_Bord_Global_2026-2027.xlsx`, **5 feuilles** —
+Vue globale, Préscolaire, Élémentaire, Moyen, Secondaire — avec titre,
+filtres actifs, indicateurs, tableau et total général. `xlsx-js-style` n'est
+chargé qu'au clic.
+
+### Les 4 cartes du tableau de bord de l'Espace Inspection
 
 | Carte | Calcul |
 |---|---|

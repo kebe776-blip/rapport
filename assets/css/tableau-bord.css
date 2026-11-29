@@ -1,0 +1,83 @@
+/* =========================================================================
+   tableau-bord.css — Tableau de bord global (préscolaire + élémentaire +
+   moyen & secondaire). Complète app.css et analyse.css.
+   ========================================================================= */
+
+.tb-onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px 0;
+}
+.tb-onglets .btn {
+  border: 1px solid #c7d4e4;
+  background: #f7f9fc;
+  color: #1f4e79;
+}
+.tb-onglets .btn:hover { background: #eaf1f9; }
+.tb-onglets .btn.actif {
+  background: #1f4e79;
+  border-color: #1f4e79;
+  color: #fff;
+  font-weight: 700;
+}
+.tb-onglets .btn .tb-compte {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(31, 78, 121, .12);
+  font-size: 11px;
+  text-align: center;
+}
+.tb-onglets .btn.actif .tb-compte {
+  background: rgba(255, 255, 255, .25);
+}
+
+#tb-table td.num,
+#tb-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+#tb-table td.num { white-space: nowrap; }
+#tb-table th.num { white-space: normal; }
+#tb-table td.centre,
+#tb-table th.centre { text-align: center; }
+#tb-table tr.total-general td {
+  background: #eef3f9 !important;
+  border-top: 2px solid #cfdcee;
+  color: #1f4e79;
+  font-weight: 700;
+}
+#tb-table tr.total-general td:first-child { white-space: nowrap; }
+#tb-table td .tb-cycle {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #eef4fb;
+  color: #1f4e79;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#tb-note-sexe { color: #556; }
+#tb-msg-data { margin-bottom: 0; }
+
+/* Six cartes KPI : grille régulière (3 × 2 sur écran large). */
+#tb-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#tb-stats .stat { min-width: 0; }
+
+@media (max-width: 980px) {
+  #tb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #tb-stats { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+  .tb-onglets .btn { flex: 1 1 auto; }
+  #tb-table { min-width: 780px; }
+}
