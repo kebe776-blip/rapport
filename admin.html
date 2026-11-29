@@ -58,7 +58,8 @@
     <div class="carte">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <h2 style="margin:0; border:none; padding:0; flex:1;">
-          Écoles ayant soumis leur rapport
+          Écoles déclarées
+          <span class="compteur" id="nb-declarees">0</span>
         </h2>
         <input type="search" id="recherche" placeholder="Rechercher une école…"
                style="padding:8px 10px; border:1px solid #c7ced7; border-radius:5px; min-width:220px;">
@@ -75,6 +76,30 @@
               <th style="width:150px;">Code</th>
               <th style="width:150px;">Dernière maj.</th>
               <th style="width:345px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ ÉCOLES EN ATTENTE D'ENVOI ============ -->
+    <div class="carte" id="carte-attente">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h2 style="margin:0; border:none; padding:0; flex:1;">
+          Écoles en attente d'envoi
+          <span class="compteur" id="nb-attente">0</span>
+        </h2>
+        <input type="search" id="recherche-attente" placeholder="Rechercher une école…"
+               style="padding:8px 10px; border:1px solid #c7ced7; border-radius:5px; min-width:220px;">
+      </div>
+      <div class="petit mt" id="note-attente"></div>
+      <div class="table-defilement table-attente">
+        <table class="tableau" id="tableau-attente">
+          <thead>
+            <tr>
+              <th>École</th>
+              <th style="width:220px;">Statut</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -215,6 +240,7 @@
   var ctxCourant = null;
   var codeApercu = null;
   var lignes = [];
+  var listeAttente = [];
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---------------- TYPE DE RAPPORT ----------------
@@ -448,6 +474,7 @@
             : "<b>Aucun rapport</b> de ce type pour l'instant.");
       afficherTableau("");
       afficherStats();
+      afficherAttente($("recherche-attente").value);
     } catch (e) {
       msg("msg-admin", "erreur",
           "<b>Impossible de lire la base :</b> " + window.RR.esc(e.message));
@@ -475,24 +502,42 @@
     return window[cle] || window.RR_ECOLES || [];
   }
 
-  function afficherStats() {
+  /* Liste triée et dédoublonnée des écoles de la liste fermée qui n'ont
+     encore aucun rapport en base. */
+  function ecolesEnAttente() {
     var norm = window.RRdb.normaliserListe;
     var vues = ecolesSoumises();
     var ecoles = ecolesDuType();
-    var restantes = 0;
+    var seen = Object.create(null);
+    var out = [];
     for (var i = 0; i < ecoles.length; i++) {
-      if (!vues[norm(ecoles[i])]) { restantes++; }
+      var nom = String(ecoles[i] === null || ecoles[i] === undefined
+        ? "" : ecoles[i]).trim();
+      if (!nom) { continue; }
+      var cle = norm(nom);
+      if (seen[cle]) { continue; }
+      seen[cle] = true;
+      if (!vues[cle]) { out.push(nom); }
     }
+    out.sort(function (a, b) { return a.localeCompare(b, "fr"); });
+    return out;
+  }
+
+  function afficherStats() {
+    listeAttente = ecolesEnAttente();
     var dernier = lignes.length ? lignes[0].maj_le : null;
     /* Hors-ligne, la liste vient du cache ou de ecoles.js : on le signale.
        Tant que le premier chargement n'a pas abouti (""), pas de mention. */
     var mention = (listesSource === "cache" || listesSource === "fallback")
       ? " (liste locale)" : "";
 
+    $("nb-declarees").textContent = lignes.length;
+    $("nb-attente").textContent = listeAttente.length;
+
     $("stats").innerHTML =
       '<div class="stat"><div class="valeur">' + lignes.length +
         '</div><div class="libelle">Écoles déclarées</div></div>' +
-      '<div class="stat"><div class="valeur">' + restantes +
+      '<div class="stat"><div class="valeur">' + listeAttente.length +
         '</div><div class="libelle">En attente d\'envoi' + mention +
         '</div></div>' +
       '<div class="stat"><div class="valeur">' +
@@ -501,6 +546,47 @@
       '<div class="stat"><div class="valeur">' +
         window.RRdb.attente() +
         '</div><div class="libelle">File locale</div></div>';
+  }
+
+  function afficherAttente(filtre) {
+    listeAttente = ecolesEnAttente();
+    $("nb-attente").textContent = listeAttente.length;
+
+    var ecoles = ecolesDuType();
+    var note = $("note-attente");
+    if (!ecoles.length) {
+      note.textContent = "Aucune liste d'écoles n'est définie pour ce type.";
+    } else if (listesSource === "cache" || listesSource === "fallback") {
+      note.textContent = "Liste locale (hors-ligne) — " +
+        listeAttente.length + " école(s) sans rapport en base.";
+    } else {
+      note.textContent = "";
+    }
+
+    var tb = $("tableau-attente").querySelector("tbody");
+    var f = (filtre || "").trim().toLowerCase();
+    var liste = listeAttente.filter(function (nom) {
+      return !f || nom.toLowerCase().indexOf(f) !== -1;
+    });
+    if (!liste.length) {
+      var texte;
+      if (!ecoles.length) {
+        texte = "Aucune liste d'écoles n'est définie pour ce type.";
+      } else if (!listeAttente.length) {
+        texte = "Toutes les écoles de la liste ont soumis leur rapport.";
+      } else {
+        texte = "Aucune école ne correspond.";
+      }
+      tb.innerHTML = '<tr><td colspan="2" class="center petit">' +
+        texte + "</td></tr>";
+      return;
+    }
+    tb.innerHTML = liste.map(function (nom) {
+      return "<tr>" +
+        "<td><b>" + window.RR.esc(nom) + "</b></td>" +
+        "<td><span class='petit'>En attente d'envoi</span></td>" +
+      "</tr>";
+    }).join("");
   }
 
   function afficherTableau(filtre) {
@@ -554,6 +640,9 @@
 
   $("recherche").addEventListener("input", function () {
     afficherTableau(this.value);
+  });
+  $("recherche-attente").addEventListener("input", function () {
+    afficherAttente(this.value);
   });
   $("btn-rafraichir").addEventListener("click", chargerListe);
 
@@ -803,6 +892,7 @@
     /* La liste a changé (chargement, ajout, suppression) : le compteur
        « En attente d'envoi » en dépend, on le recalcule. */
     afficherStats();
+    afficherAttente($("recherche-attente").value);
   }
 
   function afficherUneListe(type) {

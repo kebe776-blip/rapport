@@ -675,6 +675,15 @@ chargement des rapports, chargement des listes, ajout ou suppression d'une
 école. Hors-ligne, la carte porte la mention **« (liste locale) »** car la
 liste vient alors du cache ou de `ecoles.js`.
 
+Deux listes détaillées sont affichées dans l'Espace Inspection :
+
+- **Écoles déclarées** : tableau des rapports présents en base, avec les
+  actions Voir / PDF et Modifier ;
+- **Écoles en attente d'envoi** : liste alphabétique des écoles de la liste
+  fermée qui n'ont encore aucun rapport, avec recherche et défilement
+  vertical. Les doublons sont supprimés et les écoles retirées de la liste
+  mais déjà déclarées restent uniquement dans « Écoles déclarées ».
+
 > L'ancien libellé « En attente d'envoi » affichait la file locale ; ce
 > compteur a été renommé **« File locale »** pour lever l'ambiguïté.
 
