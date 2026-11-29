@@ -176,6 +176,8 @@
       html += '<div class="combo">' +
         '<input type="text"' + ' id="' + idDe(path) + '"' +
           ' data-path="' + esc(path) + '" data-type="text"' +
+          (c.listeNom ? ' data-liste-nom="' + esc(c.listeNom) + '"' : '') +
+          (c.maj ? ' data-maj="' + esc(c.maj) + '"' : '') +
           ' autocomplete="off" spellcheck="false" role="combobox"' +
           ' aria-expanded="false" aria-autocomplete="list"' +
           ' aria-controls="' + idListe + '"' +
@@ -1112,7 +1114,12 @@
     return wrap ? wrap.querySelector(".combo-liste") : null;
   }
 
-  function listeDeChamp(path) {
+  function listeDeChamp(input) {
+    var nom = input && input.getAttribute
+      ? input.getAttribute("data-liste-nom") : "";
+    if (nom) { return global[nom] || []; }
+    var path = input && input.getAttribute
+      ? input.getAttribute("data-path") : "";
     var id = String(path || "").split(".")[0];
     if (id === "identification") { return global.RR_ECOLES_MOYEN || []; }
     return [];
@@ -1121,7 +1128,7 @@
   function afficherCombo(input, tout) {
     var ul = ulDe(input);
     if (!ul) { return; }
-    var liste = listeDeChamp(input.getAttribute("data-path"));
+    var liste = listeDeChamp(input);
     var q = tout ? "" : normaliser(input.value);
     var propositions = [];
     for (var i = 0; i < liste.length; i++) {
